@@ -38,6 +38,12 @@ scrape_configs:
     static_configs:
       - targets: ["node-exporter:9100"]
 
+  # secours conteneurs (ne produit rien si cAdvisor expose déjà ces métriques)
+  - job_name: container-fallback
+    scrape_interval: 5s
+    static_configs:
+      - targets: ["container-exporter:9101"]
+
   # la base, lue directement (vérité terrain indépendante des compteurs de l'API)
   - job_name: postgres
     scrape_interval: 5s

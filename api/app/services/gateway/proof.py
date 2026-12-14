@@ -70,18 +70,21 @@ def custody_hash_for_link(link: Mapping[str, Any]) -> str:
     )
 
 
-async def append_custody_link_with_head(
+async def append_custody_link(
     conn: AsyncConnection,
     batch: Mapping[str, Any],
-    previous_hash: str,
     key_fingerprint: str,
     pow_difficulty: int,
     *,
     storage: dict[str, Any] | None = None,
     merkle_root: str | None = None,
 ) -> dict[str, Any]:
-    """Append one link using a known previous_hash (caller holds the chain lock)."""
+    """Serialize one batch into the custody chain (advisory lock + head + insert)."""
     root = merkle_root if merkle_root is not None else compute_merkle(batch["logs"])["root"]
+    await custody_repo.lock_chain(conn)
+    previous_hash = await custody_repo.get_head_hash(conn)
+    if not previous_hash:
+        previous_hash = hklib.GENESIS_HASH
     current_hash = custody_hash_for_batch(previous_hash, batch, root, pow_difficulty)
     seq = await custody_repo.insert_link(
         conn,
@@ -106,29 +109,3 @@ async def append_custody_link_with_head(
         "merkle_root": root,
         "batch_id": str(batch["batch_id"]),
     }
-
-
-async def append_custody_link(
-    conn: AsyncConnection,
-    batch: Mapping[str, Any],
-    key_fingerprint: str,
-    pow_difficulty: int,
-    *,
-    storage: dict[str, Any] | None = None,
-    merkle_root: str | None = None,
-) -> dict[str, Any]:
-    """Serialize one batch into the custody chain (advisory lock + head + insert)."""
-    root = merkle_root if merkle_root is not None else compute_merkle(batch["logs"])["root"]
-    await custody_repo.lock_chain(conn)
-    previous_hash = await custody_repo.get_head_hash(conn)
-    if not previous_hash:
-        previous_hash = hklib.GENESIS_HASH
-    return await append_custody_link_with_head(
-        conn,
-        batch,
-        previous_hash,
-        key_fingerprint,
-        pow_difficulty,
-        storage=storage,
-        merkle_root=root,
-    )

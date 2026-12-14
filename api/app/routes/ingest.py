@@ -21,6 +21,5 @@ async def ingest_batch(request: Request):
         raw,
         settings=request.app.state.settings,
         client_ip=client_ip,
-        committer=getattr(request.app.state, "ingest_committer", None),
     )
     return ORJSONResponse(body, status_code=status_code)

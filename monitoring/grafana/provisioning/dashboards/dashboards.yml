@@ -5,6 +5,7 @@ providers:
   # Votre tableau de bord de travail : vous pouvez le modifier ou en ajouter d'autres ici.
   - name: hk2026
     folder: HK 2026
+    folderUid: fg79nc5rdtmgwe
     type: file
     disableDeletion: true
     allowUiUpdates: false
@@ -15,6 +16,7 @@ providers:
   # à l'évaluation, le jury remplace ce dossier par sa propre copie.
   - name: hk2026-jury
     folder: HK 2026 — Épreuves du jury
+    folderUid: cg79ncaxf9dkwe
     type: file
     disableDeletion: true
     allowUiUpdates: false

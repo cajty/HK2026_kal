@@ -151,6 +151,21 @@ services:
         limits: {cpus: "0.25", memory: 512M}
 
   # --- exporteurs pour les tableaux de bord (fournis, ne pas retirer) -------------------
+  container-exporter:   # secours CPU/mémoire/réseau des conteneurs si cAdvisor ne lit pas Docker 29
+    image: ${HK_IMAGE_PYTHON:-hk2026/python:3.12.11-slim}
+    command: ["python3", "/opt/container_exporter.py"]
+    user: "0"
+    volumes:
+      - ./monitoring/exporters/container_exporter.py:/opt/container_exporter.py:ro
+      - /var/lib/docker/containers:/host/docker/containers:ro
+      - /sys/fs/cgroup:/host/cgroup:ro
+      - /proc:/host/proc:ro
+    networks: [data]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: {cpus: "0.05", memory: 64M}
+
   cadvisor:            # CPU, mémoire, réseau, redémarrages de chaque conteneur
     image: ${HK_IMAGE_CADVISOR:-hk2026/cadvisor:v0.49.1}
     command:

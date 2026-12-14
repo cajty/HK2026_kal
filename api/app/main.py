@@ -22,7 +22,7 @@ from app.routes import audit, forensics, health, ingest, integrity, privacy, sto
 from app.services.gateway.archive import replication_metrics_loop
 from app.services.gateway.integrity import integrity_metrics_loop
 from app.services.gateway.health import db_watch, storage_watch
-from app.services.gateway.ingest import GroupCommitter, pow_window_watch
+from app.services.gateway.ingest import pow_window_watch
 
 
 def _init_label_sets(team_slug: str = "inconnue") -> None:
@@ -63,9 +63,6 @@ async def lifespan(app: FastAPI):
     await open_pool(app.state.db)
     app.state.minio = create_clients(settings.minio_user, settings.minio_password)
     _init_label_sets(settings.team_slug)
-    committer = GroupCommitter(app.state.db)
-    await committer.start()
-    app.state.ingest_committer = committer
     watchers = [
         asyncio.create_task(storage_watch(app)),
         asyncio.create_task(db_watch(app)),
@@ -75,7 +72,6 @@ async def lifespan(app: FastAPI):
     ]
     # À vous : démarrer ici vos tâches de fond (vérificateur d'intégrité, réplication...).
     yield
-    await committer.stop()
     for watcher in watchers:
         watcher.cancel()
     await close_pool(app.state.db)
