@@ -8,6 +8,20 @@ Chaque point est coché **uniquement après constat réel**. La trace reproducti
 - `[ ]` : non validé à ce stade (statut et raison indiqués sous le point).
 - Chaque preuve suit le format : `Preuve : <fichier> — <mesure observée>`.
 
+## Captures d'écran — Synthèse du jury (2026-12-14 21:29 UTC+1)
+
+Résultat de la vérification des panneaux de la page Synthèse du jury :
+
+![Résultat Synthèse du jury — États des panneaux](preuves/synthese-resultat-table.png)
+
+Capture d'écran directe du tableau de bord Grafana :
+
+`http://localhost:19300/d/hk2026-jury-synthese/hk-2026-e28094-synthese-du-jury?orgId=1&from=now-30m&to=now&timezone=utc&refresh=5s`
+
+![Grafana — Synthèse du jury (capture du 2026-12-14 21:29 UTC+1)](preuves/grafana-synthese-resultat.png)
+
+Constat sur la capture : API `OUI`, archives `3/3`, chaînes de preuve intactes `OUI`, incidents `0`, secrets suspects `0`, retard de copie `0`, dernière vérification d'intégrité ~7 s. **Seul panneau en échec : A · p99 d'enregistrement = 71,1 ms (rouge, cible ≤ 50 ms).** B = 0 (aucun trafic dans la fenêtre), D = 0 (aucun rejet falsifié sur la période).
+
 ## Avancement
 
 | Partie | Points vérifiés | Points restants |
