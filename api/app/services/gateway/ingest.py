@@ -594,8 +594,8 @@ async def _accept_with_pool(
 
 class _PendingBatch:
     __slots__ = (
-        "raw", "batch", "required", "cleaned", "archive_payload",
-        "start_time", "cleaned_at", "settings", "client_ip", "future",
+        "raw", "batch", "required", "cleaned", "start_time", "cleaned_at",
+        "settings", "client_ip", "future",
     )
 
     def __init__(
@@ -604,7 +604,6 @@ class _PendingBatch:
         batch: dict[str, Any],
         required: int,
         cleaned: Any,
-        archive_payload: dict[str, Any],
         start_time: float,
         cleaned_at: float,
         settings: Settings,
@@ -615,7 +614,6 @@ class _PendingBatch:
         self.batch = batch
         self.required = required
         self.cleaned = cleaned
-        self.archive_payload = archive_payload
         self.start_time = start_time
         self.cleaned_at = cleaned_at
         self.settings = settings
@@ -643,21 +641,6 @@ class _PreparedBatch:
         self.custody_ms = 0.0
         self.link: dict[str, Any] = {}
         self.response: dict[str, Any] = {}
-
-
-def _prepare_archive_payload(
-    cleaned: Any,
-    batch_id: str,
-    payload_hash: str,
-    leaves: list[str],
-) -> dict[str, Any]:
-    return archive.prepare_archive_payload(
-        batch_id,
-        cleaned.archive_bytes,
-        payload_hash=payload_hash,
-        merkle_root=cleaned.merkle_root,
-        leaves=leaves,
-    )
 
 
 async def _existing_batch_ids(conn: AsyncConnection, batch_ids: list[str]) -> set[str]:
@@ -709,7 +692,6 @@ class GroupCommitter:
         batch: dict[str, Any],
         required: int,
         cleaned: Any,
-        archive_payload: dict[str, Any],
         *,
         start_time: float,
         cleaned_at: float,
@@ -720,7 +702,7 @@ class GroupCommitter:
             asyncio.get_running_loop().create_future()
         )
         pending = _PendingBatch(
-            raw, batch, required, cleaned, archive_payload,
+            raw, batch, required, cleaned,
             start_time, cleaned_at, settings, client_ip, future,
         )
         try:
@@ -801,11 +783,7 @@ class GroupCommitter:
         )
         t1 = time.perf_counter()
         await archive.enqueue_archive_jobs(
-            conn,
-            [
-                (str(prep.pending.batch["batch_id"]), prep.pending.archive_payload)
-                for prep in accepted
-            ],
+            conn, [str(prep.pending.batch["batch_id"]) for prep in accepted]
         )
         t2 = time.perf_counter()
         await custody_repo.lock_chain(conn)
@@ -930,26 +908,18 @@ async def process_batch_with_pool(
                 batch,
                 hmac_key=settings.hmac_key,
                 master_key=settings.master_key,
-                build_archive=True,
+                build_archive=False,
                 leaf_bytes=leaves,
             )
         except PoolTimeout:
             logger.warning("ingest clean db timeout")
             return 429, {"detail": "surcharge temporaire"}
-        archive_payload = await asyncio.to_thread(
-            _prepare_archive_payload,
-            cleaned,
-            str(batch["batch_id"]),
-            batch["payload_hash"],
-            [event["leaf_hash"] for event in cleaned.events],
-        )
         cleaned_at = time.perf_counter()
         return await committer.submit(
             raw,
             batch,
             required,
             cleaned,
-            archive_payload,
             start_time=start_time,
             cleaned_at=cleaned_at,
             settings=settings,

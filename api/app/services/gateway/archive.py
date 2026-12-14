@@ -315,24 +315,19 @@ async def enqueue_archive_job(
     )
 
 
-async def enqueue_archive_jobs(
-    conn: AsyncConnection,
-    entries: Sequence[tuple[str, dict[str, Any]]],
-) -> int:
-    """Enqueue archive jobs with prebuilt payloads in one INSERT (group commit)."""
-    if not entries:
+async def enqueue_archive_jobs(conn: AsyncConnection, batch_ids: Sequence[str]) -> int:
+    """Enqueue archive jobs for several accepted batches in one INSERT (group commit)."""
+    if not batch_ids:
         return 0
-    ids = [str(batch_id) for batch_id, _ in entries]
-    keys = [batch_key(batch_id) for batch_id, _ in entries]
-    payloads = [
-        msgspec.json.encode(payload).decode("utf-8") for _, payload in entries
-    ]
+    payload = Jsonb({"remaining": list(NODES), "completed": {}})
+    ids = [str(batch_id) for batch_id in batch_ids]
+    keys = [batch_key(batch_id) for batch_id in batch_ids]
     cur = await conn.execute(
         "INSERT INTO outbox_jobs (job_type, node, batch_id, object_key, payload) "
-        "SELECT %s, '', b::uuid, k, p::jsonb "
-        "FROM unnest(%s::text[], %s::text[], %s::text[]) AS t(b, k, p) "
+        "SELECT %s, '', b::uuid, k, %s "
+        "FROM unnest(%s::text[], %s::text[]) AS t(b, k) "
         "ON CONFLICT (job_type, object_key, node) WHERE status IN ('pending', 'running') DO NOTHING",
-        (ARCHIVE_JOB_TYPE, ids, keys, payloads),
+        (ARCHIVE_JOB_TYPE, payload, ids, keys),
     )
     return cur.rowcount if cur.rowcount and cur.rowcount > 0 else 0
 
