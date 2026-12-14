@@ -50,10 +50,17 @@ def load_public_key(public_key_b64: str) -> ec.EllipticCurvePublicKey:
     return key
 
 
-def verify_signature(public_key: ec.EllipticCurvePublicKey, logs: list[dict[str, Any]], signature_b64: str) -> bool:
+def verify_signature(
+    public_key: ec.EllipticCurvePublicKey,
+    logs: list[dict[str, Any]],
+    signature_b64: str,
+    *,
+    canonical_bytes: bytes | None = None,
+) -> bool:
     """ECDSA P-256/SHA-256, signature DER en Base64, sur les octets du tableau `logs` canonique."""
     try:
-        public_key.verify(base64.b64decode(signature_b64, validate=True), canonical_json(logs), ec.ECDSA(hashes.SHA256()))
+        payload = canonical_bytes if canonical_bytes is not None else canonical_json(logs)
+        public_key.verify(base64.b64decode(signature_b64, validate=True), payload, ec.ECDSA(hashes.SHA256()))
         return True
     except (InvalidSignature, ValueError):
         return False

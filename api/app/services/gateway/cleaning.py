@@ -18,6 +18,7 @@ from secretmask._patterns import BUILTIN_PATTERNS as _SECRETMASK_PATTERNS
 
 from app import hklib
 from app.core import hashing, pseudonym
+from app.core.db import transaction as db_transaction
 from app.core.metrics import metrics
 from app.services.hot_database import subject_keys_repo
 
@@ -408,20 +409,16 @@ def _event_row_dict(item: dict[str, Any], leaf_hash: str, encrypted_b64: str) ->
     }
 
 
-async def clean_batch(
-    conn: AsyncConnection,
+def _assemble_cleaned(
     batch: dict[str, Any],
+    prepared: list[dict[str, Any]],
+    redactions: dict[str, int],
+    data_keys: dict[str, bytes],
+    leaf_bytes: list[bytes],
     *,
-    hmac_key: str,
-    master_key: str,
-    build_archive: bool = True,
+    build_archive: bool,
 ) -> CleanedBatch:
-    """Build cleaned events + archived object (never the raw received batch)."""
-    original_logs = batch["logs"]
-    leaf_bytes = hklib.merkle_leaves(original_logs)
     merkle_root = hklib.merkle_root(leaf_bytes)
-    prepared, redactions = _prepare_events(original_logs, hmac_key)
-    data_keys = await _resolve_subject_data_keys(conn, prepared, master_key)
     ciphers = {
         pseudo: (AESGCM(key), pseudo.encode("utf-8")) for pseudo, key in data_keys.items()
     }
@@ -452,4 +449,49 @@ async def clean_batch(
         event_rows=event_rows,
         archive=archive,
         redactions=redactions,
+    )
+
+
+async def clean_batch(
+    conn: AsyncConnection,
+    batch: dict[str, Any],
+    *,
+    hmac_key: str,
+    master_key: str,
+    build_archive: bool = True,
+    leaf_bytes: list[bytes] | None = None,
+) -> CleanedBatch:
+    """Build cleaned events + archived object (never the raw received batch)."""
+    original_logs = batch["logs"]
+    if leaf_bytes is None:
+        leaf_bytes = hklib.merkle_leaves(original_logs)
+    prepared, redactions = _prepare_events(original_logs, hmac_key)
+    data_keys = await _resolve_subject_data_keys(conn, prepared, master_key)
+    return _assemble_cleaned(
+        batch, prepared, redactions, data_keys, leaf_bytes, build_archive=build_archive
+    )
+
+
+async def clean_batch_with_pool(
+    pool: Any,
+    batch: dict[str, Any],
+    *,
+    hmac_key: str,
+    master_key: str,
+    build_archive: bool = False,
+    leaf_bytes: list[bytes] | None = None,
+) -> CleanedBatch:
+    """CPU cleaning outside the commit transaction; DB touched only for new subject keys."""
+    original_logs = batch["logs"]
+    if leaf_bytes is None:
+        leaf_bytes = hklib.merkle_leaves(original_logs)
+    prepared, redactions = _prepare_events(original_logs, hmac_key)
+    data_keys, to_load = _collect_subject_keys(prepared)
+    if to_load:
+        async with db_transaction(pool) as conn:
+            missing = await _load_existing_keys(conn, to_load, master_key, data_keys)
+            conflicted = await _create_missing_keys(conn, missing, master_key, data_keys)
+            await _resolve_conflicts(conn, conflicted, master_key, data_keys)
+    return _assemble_cleaned(
+        batch, prepared, redactions, data_keys, leaf_bytes, build_archive=build_archive
     )

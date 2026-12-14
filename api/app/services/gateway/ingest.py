@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import orjson
 import re
 import threading
 import time
@@ -243,6 +245,14 @@ def check_hash(raw: dict[str, Any]) -> None:
         raise HashError("hash du contenu incohérent")
 
 
+def canonical_logs_and_leaves(logs: list[dict[str, Any]]) -> tuple[bytes, list[bytes]]:
+    """Canonical JSON of logs (orjson = exact bytes of hklib.canonical_json) and Merkle leaves once."""
+    events = [orjson.dumps(event, option=orjson.OPT_SORT_KEYS) for event in logs]
+    canonical = b"[" + b",".join(events) + b"]"
+    leaves = [hashlib.sha256(event).digest() for event in events]
+    return canonical, leaves
+
+
 @lru_cache(maxsize=64)
 def _cached_key_fingerprint(public_key_b64: str) -> str:
     return hklib.key_fingerprint(public_key_b64)
@@ -285,6 +295,41 @@ async def check_replay(conn: AsyncConnection, batch_id: str) -> None:
         raise ReplayError("lot déjà accepté")
 
 
+def _precheck_batch_full(
+    raw: Any,
+    *,
+    expected_fingerprint: str,
+    required_difficulty: int = POW_DIFFICULTY_NORMAL,
+    difficulty_provider: Callable[[int], int] | None = None,
+    now: datetime | None = None,
+) -> tuple[dict[str, Any], int, list[bytes]]:
+    """Checks 1-6 in exact order; canonical bytes + Merkle leaves computed once for reuse."""
+    batch = validate_structure(raw)
+    required = required_difficulty
+    if difficulty_provider is not None:
+        required = difficulty_provider(len(batch["logs"]))
+    check_pow(batch, required)
+    canonical, leaves = canonical_logs_and_leaves(batch["logs"])
+    actual = hklib.sha256_hex(canonical)
+    if not hashing.hash_equal(actual, batch["payload_hash"]):
+        raise HashError("hash du contenu incohérent")
+    check_key(batch, expected_fingerprint)
+    try:
+        public_key = _cached_public_key(batch["public_key"])
+    except Exception as exc:  # noqa: BLE001
+        raise SignatureError("signature invalide") from exc
+    try:
+        sig_ok = hklib.verify_signature(
+            public_key, batch["logs"], batch["signature"], canonical_bytes=canonical
+        )
+    except Exception:  # noqa: BLE001
+        sig_ok = False
+    if not sig_ok:
+        raise SignatureError("signature invalide")
+    check_freshness(batch, now=now)
+    return batch, required, leaves
+
+
 def _precheck_batch(
     raw: Any,
     *,
@@ -294,15 +339,13 @@ def _precheck_batch(
     now: datetime | None = None,
 ) -> tuple[dict[str, Any], int]:
     """Checks 1-6 in exact order (pure CPU, no DB connection needed)."""
-    batch = validate_structure(raw)
-    required = required_difficulty
-    if difficulty_provider is not None:
-        required = difficulty_provider(len(batch["logs"]))
-    check_pow(batch, required)
-    check_hash(batch)
-    check_key(batch, expected_fingerprint)
-    check_signature(batch)
-    check_freshness(batch, now=now)
+    batch, required, _ = _precheck_batch_full(
+        raw,
+        expected_fingerprint=expected_fingerprint,
+        required_difficulty=required_difficulty,
+        difficulty_provider=difficulty_provider,
+        now=now,
+    )
     return batch, required
 
 
@@ -316,7 +359,7 @@ async def validate_batch(
     now: datetime | None = None,
 ) -> dict[str, Any]:
     """Run the 7 checks in exact order; first failure raises its AppError."""
-    batch, _ = _precheck_batch(
+    batch, _, _leaves = _precheck_batch_full(
         raw,
         expected_fingerprint=expected_fingerprint,
         required_difficulty=required_difficulty,
@@ -381,12 +424,14 @@ async def record_acceptance(
     start_time: float,
     hmac_key: str,
     master_key: str,
+    leaf_bytes: list[bytes] | None = None,
 ) -> dict[str, Any]:
     """Accepted path: clean events, custody link (serialized chain), metrics."""
     logs = batch["logs"]
     p0 = time.perf_counter()
     cleaned = await cleaning.clean_batch(
-        conn, batch, hmac_key=hmac_key, master_key=master_key, build_archive=False
+        conn, batch, hmac_key=hmac_key, master_key=master_key,
+        build_archive=False, leaf_bytes=leaf_bytes,
     )
     p1 = time.perf_counter()
     # Heavy writes happen before the serialized custody chain lock section.
@@ -447,7 +492,7 @@ async def process_batch(
     if isinstance(raw, dict) and isinstance(raw.get("logs"), list):
         metrics.logs_received.inc(len(raw["logs"]))
     try:
-        batch, required = _precheck_batch(
+        batch, required, leaves = _precheck_batch_full(
             raw,
             expected_fingerprint=settings.generator_key_fingerprint,
             difficulty_provider=pow_window.add_events,
@@ -472,6 +517,7 @@ async def process_batch(
         start_time=start_time,
         hmac_key=settings.hmac_key,
         master_key=settings.master_key,
+        leaf_bytes=leaves,
     )
     metrics.ingestion_seconds.observe(time.perf_counter() - start_time)
     logger.info(
@@ -510,6 +556,7 @@ async def _accept_with_pool(
     start_time: float,
     settings: Settings,
     client_ip: str | None,
+    leaves: list[bytes] | None = None,
 ) -> tuple[int, dict[str, Any]]:
     try:
         async with db_transaction(pool) as conn:
@@ -528,6 +575,7 @@ async def _accept_with_pool(
                 start_time=start_time,
                 hmac_key=settings.hmac_key,
                 master_key=settings.master_key,
+                leaf_bytes=leaves,
             )
             logger.info(
                 "ingest accepted",
@@ -544,6 +592,311 @@ async def _accept_with_pool(
     return 202, result
 
 
+class _PendingBatch:
+    __slots__ = (
+        "raw", "batch", "required", "cleaned", "archive_payload",
+        "start_time", "cleaned_at", "settings", "client_ip", "future",
+    )
+
+    def __init__(
+        self,
+        raw: Any,
+        batch: dict[str, Any],
+        required: int,
+        cleaned: Any,
+        archive_payload: dict[str, Any],
+        start_time: float,
+        cleaned_at: float,
+        settings: Settings,
+        client_ip: str | None,
+        future: asyncio.Future[tuple[int, dict[str, Any]]],
+    ) -> None:
+        self.raw = raw
+        self.batch = batch
+        self.required = required
+        self.cleaned = cleaned
+        self.archive_payload = archive_payload
+        self.start_time = start_time
+        self.cleaned_at = cleaned_at
+        self.settings = settings
+        self.client_ip = client_ip
+        self.future = future
+
+
+class _PreparedBatch:
+    __slots__ = (
+        "pending", "cleaned", "queued_at", "events_ms", "outbox_ms",
+        "custody_ms", "link", "response",
+    )
+
+    def __init__(
+        self,
+        pending: _PendingBatch,
+        cleaned: Any,
+        queued_at: float,
+    ) -> None:
+        self.pending = pending
+        self.cleaned = cleaned
+        self.queued_at = queued_at
+        self.events_ms = 0.0
+        self.outbox_ms = 0.0
+        self.custody_ms = 0.0
+        self.link: dict[str, Any] = {}
+        self.response: dict[str, Any] = {}
+
+
+def _prepare_archive_payload(
+    cleaned: Any,
+    batch_id: str,
+    payload_hash: str,
+    leaves: list[str],
+) -> dict[str, Any]:
+    return archive.prepare_archive_payload(
+        batch_id,
+        cleaned.archive_bytes,
+        payload_hash=payload_hash,
+        merkle_root=cleaned.merkle_root,
+        leaves=leaves,
+    )
+
+
+async def _existing_batch_ids(conn: AsyncConnection, batch_ids: list[str]) -> set[str]:
+    if not batch_ids:
+        return set()
+    cur = await conn.execute(
+        "SELECT batch_id::text FROM custody WHERE batch_id = ANY(%s)", (batch_ids,)
+    )
+    return {str(row[0]) for row in await cur.fetchall()}
+
+
+class GroupCommitter:
+    """Coalesce concurrent accepted batches into one transaction and one custody lock."""
+
+    def __init__(self, pool: Any, *, max_group: int = 8) -> None:
+        self._pool = pool
+        self._max_group = max_group
+        self._queue: asyncio.Queue[_PendingBatch] = asyncio.Queue(maxsize=256)
+        self._task: asyncio.Task[None] | None = None
+        self._active: list[_PendingBatch] = []
+
+    async def start(self) -> None:
+        if self._task is None:
+            self._task = asyncio.create_task(self._run())
+
+    async def stop(self) -> None:
+        if self._task is None:
+            return
+        self._task.cancel()
+        try:
+            await self._task
+        except asyncio.CancelledError:
+            pass
+        self._task = None
+        pending_left = list(self._active)
+        self._active.clear()
+        while True:
+            try:
+                pending_left.append(self._queue.get_nowait())
+            except asyncio.QueueEmpty:
+                break
+        for pending in pending_left:
+            if not pending.future.done():
+                pending.future.set_result((429, {"detail": "surcharge temporaire"}))
+
+    async def submit(
+        self,
+        raw: Any,
+        batch: dict[str, Any],
+        required: int,
+        cleaned: Any,
+        archive_payload: dict[str, Any],
+        *,
+        start_time: float,
+        cleaned_at: float,
+        settings: Settings,
+        client_ip: str | None,
+    ) -> tuple[int, dict[str, Any]]:
+        future: asyncio.Future[tuple[int, dict[str, Any]]] = (
+            asyncio.get_running_loop().create_future()
+        )
+        pending = _PendingBatch(
+            raw, batch, required, cleaned, archive_payload,
+            start_time, cleaned_at, settings, client_ip, future,
+        )
+        try:
+            await asyncio.wait_for(self._queue.put(pending), timeout=1.0)
+        except asyncio.TimeoutError:
+            return 429, {"detail": "surcharge temporaire"}
+        return await future
+
+    async def _run(self) -> None:
+        try:
+            while True:
+                first = await self._queue.get()
+                # Let already-ready requests join the group before draining.
+                await asyncio.sleep(0)
+                group = [first]
+                while len(group) < self._max_group:
+                    try:
+                        group.append(self._queue.get_nowait())
+                    except asyncio.QueueEmpty:
+                        break
+                self._active = group
+                try:
+                    await self._commit_group(group)
+                except asyncio.CancelledError:
+                    self._resolve_group(group, 429, {"detail": "surcharge temporaire"})
+                    raise
+                finally:
+                    self._active = []
+        except asyncio.CancelledError:
+            raise
+
+    @staticmethod
+    def _resolve_group(
+        group: list[_PendingBatch], code: int, body: dict[str, Any]
+    ) -> None:
+        for pending in group:
+            if not pending.future.done():
+                pending.future.set_result((code, body))
+
+    async def _prepare_group(
+        self,
+        conn: AsyncConnection,
+        group: list[_PendingBatch],
+        group_started_at: float,
+    ) -> tuple[list[_PreparedBatch], list[tuple[_PendingBatch, AppError]]]:
+        ids = [str(pending.batch["batch_id"]) for pending in group]
+        seen = await _existing_batch_ids(conn, ids)
+        accepted: list[_PreparedBatch] = []
+        rejected: list[tuple[_PendingBatch, AppError]] = []
+        for pending in group:
+            batch_id = str(pending.batch["batch_id"])
+            if batch_id in seen:
+                exc = ReplayError("lot déjà accepté")
+                await record_rejection(
+                    conn,
+                    pending.raw,
+                    exc,
+                    client_ip=pending.client_ip,
+                    hmac_key=pending.settings.hmac_key,
+                )
+                rejected.append((pending, exc))
+                continue
+            seen.add(batch_id)
+            accepted.append(_PreparedBatch(pending, pending.cleaned, group_started_at))
+        return accepted, rejected
+
+    async def _write_accepted(
+        self,
+        conn: AsyncConnection,
+        accepted: list[_PreparedBatch],
+    ) -> None:
+        if not accepted:
+            return
+        t0 = time.perf_counter()
+        await events_repo.insert_events_many(
+            conn,
+            [(prep.pending.batch["batch_id"], prep.cleaned.event_rows) for prep in accepted],
+        )
+        t1 = time.perf_counter()
+        await archive.enqueue_archive_jobs(
+            conn,
+            [
+                (str(prep.pending.batch["batch_id"]), prep.pending.archive_payload)
+                for prep in accepted
+            ],
+        )
+        t2 = time.perf_counter()
+        await custody_repo.lock_chain(conn)
+        previous_hash = await custody_repo.get_head_hash(conn)
+        if not previous_hash:
+            previous_hash = hklib.GENESIS_HASH
+        for prep in accepted:
+            pending = prep.pending
+            link = await proof.append_custody_link_with_head(
+                conn,
+                pending.batch,
+                previous_hash,
+                pending.settings.generator_key_fingerprint,
+                pending.required,
+                merkle_root=prep.cleaned.merkle_root,
+            )
+            previous_hash = link["current_hash"]
+            prep.link = link
+            prep.events_ms = (t1 - t0) * 1000.0
+            prep.outbox_ms = (t2 - t1) * 1000.0
+            prep.response = {
+                "status": "accepted",
+                "batch_id": pending.batch["batch_id"],
+                "seq": link["seq"],
+                "merkle_root": link["merkle_root"],
+                "current_hash": link["current_hash"],
+            }
+        t3 = time.perf_counter()
+        for prep in accepted:
+            prep.custody_ms = (t3 - t2) * 1000.0
+
+    def _finish_accepted(
+        self, accepted: list[_PreparedBatch], committed_at: float, commit_ms: float = 0.0
+    ) -> None:
+        for prep in accepted:
+            pending = prep.pending
+            total_ms = (committed_at - pending.start_time) * 1000.0
+            if total_ms > 45.0:
+                logger.info(
+                    "ingest slow phases",
+                    total_ms=round(total_ms, 1),
+                    pre_ms=round((pending.cleaned_at - pending.start_time) * 1000.0, 1),
+                    wait_ms=round((prep.queued_at - pending.cleaned_at) * 1000.0, 1),
+                    events_ms=round(prep.events_ms, 1),
+                    outbox_ms=round(prep.outbox_ms, 1),
+                    custody_ms=round(prep.custody_ms, 1),
+                    commit_ms=round(commit_ms, 1),
+                    group=len(accepted),
+                )
+            metrics.logs_accepted.inc(len(pending.batch["logs"]))
+            metrics.batches.labels(result="accepted").inc()
+            metrics.ingestion_seconds.observe(committed_at - pending.start_time)
+            logger.info(
+                "ingest accepted",
+                batch_id=pending.batch["batch_id"],
+                event_count=len(pending.batch["logs"]),
+                pow_difficulty=pending.required,
+                duration_ms=round(total_ms, 2),
+                group=len(accepted),
+            )
+            if not pending.future.done():
+                pending.future.set_result((202, prep.response))
+
+    async def _commit_group(self, group: list[_PendingBatch]) -> None:
+        accepted: list[_PreparedBatch] = []
+        rejected: list[tuple[_PendingBatch, AppError]] = []
+        group_started_at = time.perf_counter()
+        before_commit = group_started_at
+        try:
+            async with db_transaction(self._pool) as conn:
+                await conn.execute("SET LOCAL synchronous_commit = off")
+                accepted, rejected = await self._prepare_group(conn, group, group_started_at)
+                await self._write_accepted(conn, accepted)
+                before_commit = time.perf_counter()
+        except PoolTimeout:
+            logger.warning("ingest group db timeout")
+            self._resolve_group(group, 429, {"detail": "surcharge temporaire"})
+            return
+        except Exception as exc:  # noqa: BLE001 - never leave a future hanging
+            logger.error("ingest group commit failed", error=type(exc).__name__)
+            self._resolve_group(group, 429, {"detail": "surcharge temporaire"})
+            return
+        committed_at = time.perf_counter()
+        commit_ms = (committed_at - before_commit) * 1000.0
+        self._finish_accepted(accepted, committed_at, commit_ms)
+        for pending, exc in rejected:
+            code, body = _rejection_result(exc)
+            if not pending.future.done():
+                pending.future.set_result((code, body))
+
+
 async def process_batch_with_pool(
     pool: Any,
     raw: Any,
@@ -551,13 +904,14 @@ async def process_batch_with_pool(
     settings: Settings,
     client_ip: str | None,
     now: datetime | None = None,
+    committer: GroupCommitter | None = None,
 ) -> tuple[int, dict[str, Any]]:
-    """Checks 1-6 run before DB; PoolTimeout maps to a cheap 429 (no 500)."""
+    """Checks 1-6 run before DB; accepted batches group-commit when committer available."""
     start_time = time.perf_counter()
     if isinstance(raw, dict) and isinstance(raw.get("logs"), list):
         metrics.logs_received.inc(len(raw["logs"]))
     try:
-        batch, required = _precheck_batch(
+        batch, required, leaves = _precheck_batch_full(
             raw,
             expected_fingerprint=settings.generator_key_fingerprint,
             difficulty_provider=pow_window.add_events,
@@ -569,6 +923,38 @@ async def process_batch_with_pool(
         )
         return _rejection_result(exc)
 
+    if committer is not None:
+        try:
+            cleaned = await cleaning.clean_batch_with_pool(
+                pool,
+                batch,
+                hmac_key=settings.hmac_key,
+                master_key=settings.master_key,
+                build_archive=True,
+                leaf_bytes=leaves,
+            )
+        except PoolTimeout:
+            logger.warning("ingest clean db timeout")
+            return 429, {"detail": "surcharge temporaire"}
+        archive_payload = await asyncio.to_thread(
+            _prepare_archive_payload,
+            cleaned,
+            str(batch["batch_id"]),
+            batch["payload_hash"],
+            [event["leaf_hash"] for event in cleaned.events],
+        )
+        cleaned_at = time.perf_counter()
+        return await committer.submit(
+            raw,
+            batch,
+            required,
+            cleaned,
+            archive_payload,
+            start_time=start_time,
+            cleaned_at=cleaned_at,
+            settings=settings,
+            client_ip=client_ip,
+        )
     return await _accept_with_pool(
         pool,
         raw,
@@ -577,4 +963,5 @@ async def process_batch_with_pool(
         start_time=start_time,
         settings=settings,
         client_ip=client_ip,
+        leaves=leaves,
     )

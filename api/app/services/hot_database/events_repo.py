@@ -23,37 +23,41 @@ _ARCHIVE_COLUMNS = (
 )
 
 
-async def insert_events(
+def _event_row(batch_id: str, event: Mapping[str, Any]) -> tuple[Any, ...]:
+    event_ts = event["event_ts"]
+    if isinstance(event_ts, str):
+        event_ts = timeutil.parse_iso8601(event_ts)
+    return (
+        str(event["log_id"]),
+        str(batch_id),
+        event_ts,
+        event["source_type"],
+        event.get("source_node"),
+        event.get("src_ip_pseudo"),
+        event.get("dst_ip_pseudo"),
+        event.get("subject_pseudo"),
+        event.get("actor_pseudo"),
+        event.get("action"),
+        event.get("status"),
+        event.get("event_type"),
+        event.get("content_masked"),
+        int(event["leaf_index"]),
+        event["leaf_hash"],
+        event.get("encrypted_personal"),
+    )
+
+
+async def insert_events_many(
     conn: AsyncConnection,
-    batch_id: str,
-    events: Sequence[Mapping[str, Any]],
+    batches: Sequence[tuple[str, Sequence[Mapping[str, Any]]]],
 ) -> int:
-    """Insert cleaned/pseudonymized events; each mapping uses the DB column names."""
-    if not events:
-        return 0
+    """Insert cleaned events for several batches in one COPY (group commit path)."""
     rows: list[tuple[Any, ...]] = []
-    for event in events:
-        event_ts = event["event_ts"]
-        if isinstance(event_ts, str):
-            event_ts = timeutil.parse_iso8601(event_ts)
-        rows.append((
-            str(event["log_id"]),
-            str(batch_id),
-            event_ts,
-            event["source_type"],
-            event.get("source_node"),
-            event.get("src_ip_pseudo"),
-            event.get("dst_ip_pseudo"),
-            event.get("subject_pseudo"),
-            event.get("actor_pseudo"),
-            event.get("action"),
-            event.get("status"),
-            event.get("event_type"),
-            event.get("content_masked"),
-            int(event["leaf_index"]),
-            event["leaf_hash"],
-            event.get("encrypted_personal"),
-        ))
+    for batch_id, events in batches:
+        for event in events:
+            rows.append(_event_row(batch_id, event))
+    if not rows:
+        return 0
     async with conn.cursor() as cur:
         async with cur.copy(
             "COPY events (log_id, batch_id, event_ts, source_type, source_node, "
@@ -71,6 +75,15 @@ async def insert_events(
                 joined = b"".join(chunks) if isinstance(chunks[0], (bytes, bytearray)) else "".join(chunks)
                 await copy.write(joined)
     return len(rows)
+
+
+async def insert_events(
+    conn: AsyncConnection,
+    batch_id: str,
+    events: Sequence[Mapping[str, Any]],
+) -> int:
+    """Insert cleaned/pseudonymized events for one batch."""
+    return await insert_events_many(conn, [(batch_id, events)])
 
 
 async def fetch_batch(conn: AsyncConnection, batch_id: str) -> list[dict[str, Any]]:

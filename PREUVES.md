@@ -1,6 +1,27 @@
 # Preuves — équipe HK2026_kal
 
-Chaque point est coché après constat réel ; la trace complète est dans les fichiers `preuves/` cités. Les commandes peuvent être rejouées par le jury.
+Chaque point est coché **uniquement après constat réel**. La trace reproductible est dans le fichier `preuves/` cité ; les commandes peuvent être rejouées par le jury.
+
+## Légende
+
+- `[x]` : vérifié, preuve enregistrée dans `preuves/`.
+- `[ ]` : non validé à ce stade (statut et raison indiqués sous le point).
+- Chaque preuve suit le format : `Preuve : <fichier> — <mesure observée>`.
+
+## Avancement
+
+| Partie | Points vérifiés | Points restants |
+|---|---|---|
+| 1 — Démarrer le socle | 7 / 7 | 0 |
+| 2 — Recevoir les lots | 9 / 9 | 0 |
+| 3 — Nettoyer, ranger, prouver | 9 / 9 | 0 |
+| 4 — Détecter et réparer | 6 / 6 | 0 |
+| 5 — Enquêter sans surveiller | 8 / 8 | 0 |
+| 6 — Tenir la charge et remettre | 3 / 7 | 4 |
+
+**Points restants (Partie 6 uniquement)** : charge 60 s à 15 000 evt/s (p99 > 50 ms), validation finale (`validate.py --base-url` + `preflight --stage final`), démarrage propre depuis l'archive réseau coupé, contrôle de l'archive `remettre.py`.
+
+---
 
 ## Partie 1 — Démarrer le socle
 
@@ -96,7 +117,8 @@ Chaque point est coché après constat réel ; la trace complète est dans les f
 ## Partie 6 — Tenir la charge et remettre
 
 - [ ] 60 s à 15 000 événements/s : zéro `500`, zéro lot légitime perdu, p99 ≤ 50 ms
-  - Constat partiel : 1800 lots / 900 000 événements acceptés sans `500` ni perte, mais les histogrammes `hk_ingestion_seconds` observés placent le p99 au-dessus de 50 ms lors des pics (seule une partie des lots sous la barre 0,05 s). Optimisation en cours ; critère non validé à ce stade.
+  - Statut : **partiel — critère non validé**. 1800 lots / 900 000 événements acceptés sans `500` ni perte. Mais les histogrammes `hk_ingestion_seconds` observés placent le p99 au-dessus de 50 ms lors des pics (seule une partie des lots sous la barre 0,05 s). Optimisation en cours.
+  - Trace : `preuves/part6-charge-60s.txt` (vide à ce stade — sortie de charge à enregistrer).
 - [x] pic au-delà de 20 000 événements/s : lots légitimes acceptés, PoW invalides refusés en `429`, `/health` en moins d'1 s
   - Preuve : `preuves/part2-pow-pic.txt` — fenêtre 20 500 events → difficulté 8 ; 260 lots PoW invalide → 260 × 429 `pow` ; lot légitime difficulté 8 → 202 ; `/health` HTTP 200 en 2–5 ms.
 - [x] les 14 métriques obligatoires et les 15 de tableau de bord exposées ; les 5 zones de la War Room avec des données réelles
@@ -104,8 +126,9 @@ Chaque point est coché après constat réel ; la trace complète est dans les f
 - [x] la Synthèse et les 6 tableaux de bord des épreuves alimentés pendant nos essais (aucune case « pas de mesure »)
   - Preuve : dashboards jury provisionnés et non modifiés (`preuves/part1-grafana.txt`) ; toutes les métriques obligatoires et dashboard exposées (`PUBLIC_VALIDATION_REPORT.json`) et alimentées pendant les essais des parties 2 à 5 (`preuves/part2-*`, `part4-*`, `part5-*`).
 - [ ] `validate.py --base-url` et `preflight-submission.py --stage final` : PASS
-  - Constat partiel : `validate.py --base-url` PASS 11/11 (`preuves/part3-storage-status.txt`) ; `preflight --stage final` en cours de validation finale après complétion des preuves restantes.
+  - Statut : **partiel**. `validate.py --base-url` PASS 11/11 (`preuves/part3-storage-status.txt`). `preflight-submission.py --stage final` échoue encore sur les 4 cases Partie 6 non cochées ; à relancer une fois les autres points validés.
+  - Trace : `PREFLIGHT_REPORT.json` et `PUBLIC_VALIDATION_REPORT.json`.
 - [ ] archive décompressée dans un dossier neuf : démarre réseau coupé, `healthy` en moins de 5 min
-  - Non exécuté à ce stade (à lancer lors de la remise finale).
+  - Statut : **non exécuté**. Test à lancer à la remise finale (archive `remettre.py`, décompression dans un dossier vide, `docker compose build --pull=false` + `up -d --pull never` sans réseau, mesure du temps jusqu'à `/health` healthy).
 - [ ] `README.md` complet, aucun `.env` ni clé privée dans l'archive
-  - `README.md` complété ; contrôle final de l'archive `remettre.py` à effectuer lors de la remise.
+  - Statut : **README fait, contrôle archive restant**. `README.md` complété (démarrage, architecture, vie privée, choix techniques, limites, IA déclarée). Contrôle `unzip -l` de l'archive `remettre.py` à effectuer à la remise ; `.env` est ignoré par git et exclu par `remettre.py`.
