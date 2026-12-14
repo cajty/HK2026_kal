@@ -1,0 +1,22 @@
+Motifs recherchés (50): 198.51.100.103, 198.51.100.14, 198.51.100.143, 198.51.100.147, 198.51.100.171, 198.51.100.222, 198.51.100.37, 198.51.100.53, 198.51.100.96, 203.0.113.149, 203.0.113.159, 203.0.113.172 ... ; HKDEV + secrets sample03: ['HKDEV-apikey-1003-sk_test_51Hx', 'HKDEV-cookie-1002', 'HKDEV-cookie-1007', 'HKDEV-pass-1001!', 'HKDEV-pass-1006!', 'HKDEV-privkey-1004', 'HKDEV-token-1000-eyJhbGciOiJIUzI1NiJ9', 'HKDEV-token-1005-eyJhbGciOiJIUzI1NiJ9']
+=== Scan base Hot (88610 lignes events) ===
+occurrences en clair: {}
+table custody: {}
+table rejections: {}
+table audit_log: {}
+table integrity_incidents: {}
+=== content_masked des 6 événements canary ===
+  [0] debug: Authorization: [SECRET:token]
+  [1] login failed [SECRET:password]
+  [2] upstream Cookie: [SECRET:cookie]; Path=/; HttpOnly
+  [3] config dump [SECRET:key]
+  [4] stack [SECRET:key]
+  [5] custom variants: Authorization: [SECRET:token] [SECRET:password] cookie: [SECRET:cookie]
+=== Scan objets MinIO N1/N2/N3 ===
+  n1: 185 objets scannés, 58807493 octets, hits=[] (total 0)
+  n2: 370 objets scannés, 64816501 octets, hits=[] (total 0)
+  n3: 370 objets scannés, 64816501 octets, hits=[] (total 0)
+=== Scan docker compose logs (438329 octets) ===
+hits={}
+adresses IPv4-like dans les logs: ['0.0.0.0', '172.23.0.1'] (dont adresses d'écoute/accès infra ['0.0.0.0', '172.23.0.1'] ; autres=[])
+Note: les motifs d'IP/sujets/acteurs des lots (canary + sample03) ont été recherchés ci-dessus -> 0 occurrence.

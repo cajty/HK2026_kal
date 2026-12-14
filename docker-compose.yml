@@ -10,7 +10,7 @@
 name: hk2026-mon-equipe
 
 x-hk-env: &hk-env
-  HK_TEAM_SLUG: "mon-equipe"
+  HK_TEAM_SLUG: "kal"
   HK_GENERATOR_PUBLIC_KEY_B64: ${HK_GENERATOR_PUBLIC_KEY_B64:-change-me}
   HK_GENERATOR_KEY_FINGERPRINT: ${HK_GENERATOR_KEY_FINGERPRINT:-change-me}
   HK_JURY_TOKEN: ${HK_JURY_TOKEN:-change-me}

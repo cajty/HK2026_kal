@@ -1,0 +1,2 @@
+HTTP 202
+{"status":"accepted","batch_id":"943d757c-1f01-4769-a731-85356f8799cc","seq":5,"merkle_root":"0e7302159ff5780cbaebb5964e141d85ecdc86e50ff159c7a35bb59b728073ad","current_hash":"3e1aa35560382e6b5b7224a3d51ab9cc7ef00fdd4d5d02a49d4f13dde8969b1b"}

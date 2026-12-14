@@ -20,6 +20,7 @@ from app.core.metrics import metrics
 from app.core.storage import create_clients
 from app.routes import audit, forensics, health, ingest, integrity, privacy, storage
 from app.services.gateway.archive import replication_metrics_loop
+from app.services.gateway.audit import audit_chain_watch
 from app.services.gateway.integrity import integrity_metrics_loop
 from app.services.gateway.health import db_watch, storage_watch
 from app.services.gateway.ingest import pow_window_watch
@@ -48,6 +49,8 @@ def _init_label_sets(team_slug: str = "inconnue") -> None:
         metrics.rejections.labels(cause=cause)
     for reason in DENIAL_REASONS:
         metrics.forensic_denials.labels(reason=reason)
+    # Série 5xx à 0 pour que le panneau « Erreurs du serveur » affiche 0 (pas « pas de mesure »).
+    metrics.http_requests.labels(route="/ingest/batch", method="POST", code="500")
     for node in NODES:
         metrics.replication_pending.labels(node=node).set(0)
         for result in ("ok", "failed"):
@@ -69,6 +72,7 @@ async def lifespan(app: FastAPI):
         asyncio.create_task(pow_window_watch()),
         asyncio.create_task(replication_metrics_loop(app)),
         asyncio.create_task(integrity_metrics_loop(app)),
+        asyncio.create_task(audit_chain_watch(app)),
     ]
     # À vous : démarrer ici vos tâches de fond (vérificateur d'intégrité, réplication...).
     yield

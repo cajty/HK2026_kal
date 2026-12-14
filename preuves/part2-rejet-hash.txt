@@ -1,0 +1,3 @@
+[hash seul] HTTP 422 body={"detail": "hash du contenu incoh\u00e9rent", "cause": "hash"}
+  rejections row: {'batch_id': '406c6782-5196-4dc1-ac9f-7dadbb5bda3a', 'cause': 'hash', 'http_code': 422}
+  deltas: events=0 custody=0 rejections=1

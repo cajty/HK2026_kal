@@ -1,0 +1,19 @@
+=== Métriques Partie 2 (extraits /metrics après essais) ===
+2026-12-14T19:37:06Z
+hk_logs_received_total 230186.0
+hk_logs_accepted_total 88604.0
+hk_batches_total{result="accepted"} 184.0
+hk_batches_total{result="rejected"} 272.0
+hk_ingestion_seconds_count 184.0
+hk_ingestion_seconds_sum 357.1769855871098
+hk_pow_validations_total{result="accepted"} 215.0
+hk_pow_validations_total{result="rejected"} 263.0
+hk_pow_difficulty 6.0
+hk_rejections_total{cause="structure"} 1.0
+hk_rejections_total{cause="pow"} 263.0
+hk_rejections_total{cause="hash"} 1.0
+hk_rejections_total{cause="key"} 1.0
+hk_rejections_total{cause="signature"} 1.0
+hk_rejections_total{cause="clock"} 3.0
+hk_rejections_total{cause="replay"} 2.0
+hk_pow_window_events 5.0

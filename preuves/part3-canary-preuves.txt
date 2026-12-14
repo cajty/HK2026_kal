@@ -1,0 +1,10 @@
+[canary batch] HTTP 202 {"status": "accepted", "batch_id": "7d32c484-17e6-4833-b294-013f24cf008e", "seq": 185, "merkle_root": "eed6e8f84c14d95dba751e5bd75dcfc659571087fe61f1705d0b2549a43ec504", "current_hash": "fdd5f9b07ff568321ac2df82a7eb6f456656abe705802fdfaa4f3a76f10642d4"}
+Accepté et visible partout en 0.045s (<5s) ; {'events_rows': 6, 'nodes': ['n1', 'n2', 'n3'], 'custody_rows': 1}
+Custody: seq=185 event_count=6 previous_hash=84b3fa9119379cae... current_hash=fdd5f9b07ff56832...
+hk_secret_redactions_total: hk_secret_redactions_total{kind="token"} 909.0; hk_secret_redactions_total{kind="password"} 891.0; hk_secret_redactions_total{kind="cookie"} 883.0; hk_secret_redactions_total{kind="key"} 1788.0
+=== Preuve Merkle / chaîne de garde (recalcul hklib) ===
+merkle_root calculé=eed6e8f84c14d95dba751e5bd75dcfc659571087fe61f1705d0b2549a43ec504
+merkle_root en base =eed6e8f84c14d95dba751e5bd75dcfc659571087fe61f1705d0b2549a43ec504 -> match=True
+current_hash calculé=fdd5f9b07ff568321ac2df82a7eb6f456656abe705802fdfaa4f3a76f10642d4
+current_hash en base =fdd5f9b07ff568321ac2df82a7eb6f456656abe705802fdfaa4f3a76f10642d4 -> match=True
+previous_hash == maillon précédent (ou GENESIS) -> True

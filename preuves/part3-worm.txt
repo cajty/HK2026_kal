@@ -1,0 +1,14 @@
+Objet N2/N3 existant: logs/batches/43e44904-b97d-4dfe-8475-8055a7e754d0.json
+=== Tentatives avec le compte root MinIO (client Python) ===
+[n2] version verrouillée: 94769e90-64db-49e7-bd80-c5d791eb0344 ; headers lock: mode=COMPLIANCE retain=2027-12-14T19:34:42.644Z
+[n2] suppression version 94769e90-64db-49e7-bd80-c5d791eb0344 REFUSÉE: S3Error: S3 operation failed; code: InvalidRequest, message: Object is WORM protected and cannot be overwritten, resource: /logs/batches/43e44904-b97d-4dfe-8475-8055a7e754d0.json,
+[n2] DELETE sans version_id accepté (crée un delete marker, comportement S3 versionné)
+[n2] PUT même clé accepté => nouvelle version 2d1287e7-eb5f-4a2f-964f-0ad967b17101 (version ajoutée, pas d'écrasement de l'ancienne)
+[n2] version d'origine toujours lisible: 16819 octets (sha256 inchangé? 0332a966018629da...)
+[n2] suppression nouvelle version REFUSÉE: S3Error: S3 operation failed; code: InvalidRequest, message: Object is WORM protected and cannot be overwritten, resource: /logs/batches/43e44904-b97d-4dfe-847
+[n3] version verrouillée: 18792d4e-083a-4047-a870-d002a2541105 ; headers lock: mode=COMPLIANCE retain=2027-12-14T19:34:42.662Z
+[n3] suppression version 18792d4e-083a-4047-a870-d002a2541105 REFUSÉE: S3Error: S3 operation failed; code: InvalidRequest, message: Object is WORM protected and cannot be overwritten, resource: /logs/batches/43e44904-b97d-4dfe-8475-8055a7e754d0.json,
+[n3] DELETE sans version_id accepté (crée un delete marker, comportement S3 versionné)
+[n3] PUT même clé accepté => nouvelle version 9df7bca7-69d1-45c9-a7dd-0c39cecfb8b2 (version ajoutée, pas d'écrasement de l'ancienne)
+[n3] version d'origine toujours lisible: 16819 octets (sha256 inchangé? 0332a966018629da...)
+[n3] suppression nouvelle version REFUSÉE: S3Error: S3 operation failed; code: InvalidRequest, message: Object is WORM protected and cannot be overwritten, resource: /logs/batches/43e44904-b97d-4dfe-847

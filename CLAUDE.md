@@ -55,6 +55,6 @@ python "../Phase 1 HK_2026/KIT/scripts/preflight-submission.py" . --stage start
 
 ## Coding rules
 - Keep modules small and typed; no over-engineering (no DI framework, no fakes layer, no external broker).
-- No literal "TODO" left in submission files; README.md and PREUVES.md must be fully completed before submission.
+- No placeholder markers left in submission files; README.md and PREUVES.md must be fully completed before submission.
 - Safe logging: never log IP, subject_id, secrets, payload content.
 - Prioritize exact HTTP codes, exact metric names, durability after restart, and timing targets from `docs/diagrams/timing-performance-flow-EN.drawio`.

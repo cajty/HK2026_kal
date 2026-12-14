@@ -1,0 +1,29 @@
+=== Partie 4 — Corruption N1 et réparation automatique ===
+Objet canary batches/7d32c484-17e6-4833-b294-013f24cf008e.json: N1=4615o sha=4b8a34c020af6741 ; N2=4615o sha=4b8a34c020af6741 ; identiques=True
+1 octet modifié dans N1 (nouvelle version), sha corrompu=4d59ab83ae1c9cab
+Incident détecté: {'id': 4, 'status': 'restored', 'detected_at': datetime.datetime(2026, 12, 14, 19, 43, 50, 79276, tzinfo=datetime.timezone.utc), 'resolved_at': datetime.datetime(2026, 12, 14, 19, 43, 50, 91731, tzinfo=datetime.timezone.utc), 'expected_sha256': '4b8a34c020af6741220c83da7d6c8a7db32781ad6ec21e2a3102d78b4600751a', 'found_sha256': '4d59ab83ae1c9cabab3a5f7b10afc56196e5b9c549c355508a23ac89e2464139'} ; latence observée=3.50s (<15s)
+Incident restauré: {'id': 4, 'status': 'restored', 'detected_at': datetime.datetime(2026, 12, 14, 19, 43, 50, 79276, tzinfo=datetime.timezone.utc), 'resolved_at': datetime.datetime(2026, 12, 14, 19, 43, 50, 91731, tzinfo=datetime.timezone.utc)} ; latence totale=3.51s
+N1 latest == N2 (octet pour octet): True (len=4615 sha=4b8a34c020af6741)
+Audit:
+  {"seq": "5", "action": "integrity_incident", "result": "failed", "details": "{'node': 'n1', 'batch_id': '7d32c484-17e6-4833-b294-013f24cf008e', 'incident_id': 3, 'found_sha256': '4d59ab83ae1c9cabab3a5f7b10afc56196e5b9"}
+  {"seq": "6", "action": "restore", "result": "success", "details": "{'source': 'n2', 'target': 'n1', 'batch_id': '7d32c484-17e6-4833-b294-013f24cf008e', 'incident_id': 3}"}
+  {"seq": "7", "action": "integrity_incident", "result": "failed", "details": "{'node': 'n1', 'batch_id': '7d32c484-17e6-4833-b294-013f24cf008e', 'incident_id': 4, 'found_sha256': '4d59ab83ae1c9cabab3a5f7b10afc56196e5b9"}
+  {"seq": "8", "action": "restore", "result": "success", "details": "{'source': 'n2', 'target': 'n1', 'batch_id': '7d32c484-17e6-4833-b294-013f24cf008e', 'incident_id': 4}"}
+metric hk_integrity_incidents_total: hk_integrity_incidents_total 3.0
+metric hk_restorations_total: hk_restorations_total{source="n2",target="n1"} 3.0
+metric hk_integrity_objects_verified_total: hk_integrity_objects_verified_total 11470.0
+metric hk_integrity_last_verification_timestamp: hk_integrity_last_verification_timestamp 1.797277419437745e+09
+metric hk_chain_valid: hk_chain_valid{chain="audit"} 1.0; hk_chain_valid{chain="custody"} 1.0
+Âge dernière vérification (Prometheus)=10.74s (<15s)
+/integrity/status age=0.097 incidents={'open': 0, 'restored': 4, 'failed': 0, 'total': 4} chain_valid=True
+
+=== Partie 4 — Panne N2 (stop/start) ===
+docker compose stop cold-n2 exécuté
+hk_storage_healthy{node="n2"}=0 visible en 3.2165964969899505s (<30s)
+5 lots envoyés pendant panne N2: statuses={202: 5}
+objets lots panne: N1=5/5 N3=5/5 N2=0/5
+pendant panne hk_replication_pending_objects{n2}=5.0
+total requêtes ingest 5xx=0.0
+docker compose start cold-n2 exécuté
+N2 rattrapé et healthy en 3.7376030649757013s (<120s)
+Objets N2 rattrapés identiques octet pour octet à N1: True

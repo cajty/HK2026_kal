@@ -414,6 +414,7 @@ async def clean_batch(
     *,
     hmac_key: str,
     master_key: str,
+    build_archive: bool = True,
 ) -> CleanedBatch:
     """Build cleaned events + archived object (never the raw received batch)."""
     original_logs = batch["logs"]
@@ -432,7 +433,8 @@ async def clean_batch(
             item["event"], item["masked_text"], cipher, subject_aad
         )
         leaf_hash = leaf_bytes[item["index"]].hex()
-        archive_events.append(_archive_event_dict(item, leaf_hash, encrypted_b64))
+        if build_archive:
+            archive_events.append(_archive_event_dict(item, leaf_hash, encrypted_b64))
         event_rows.append(_event_row_dict(item, leaf_hash, encrypted_b64))
     archive = {
         "batch_id": batch["batch_id"],

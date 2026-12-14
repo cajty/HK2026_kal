@@ -1,0 +1,9 @@
+=== Partie 3 — 100 lots envoyés en parallèle ===
+date=2026-12-14T19:52:03.482490Z elapsed=0.97s
+status_counts= {202: 100}
+sample_202= {"status":"accepted","batch_id":"56dec02e-2b11-4844-ad7b-ba8144b71ed8","seq":715,"merkle_root":"c9e2746f8e4cd4f036d1dafc
+820|820|820|0
+# HELP hk_chain_valid 1 si la chaîne recalculée est intacte
+# TYPE hk_chain_valid gauge
+hk_chain_valid{chain="audit"} 1.0
+hk_chain_valid{chain="custody"} 1.0

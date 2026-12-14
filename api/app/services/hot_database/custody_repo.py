@@ -145,13 +145,28 @@ async def list_recent_links(conn: AsyncConnection, limit: int = 100) -> list[dic
 
 
 async def list_for_verification(conn: AsyncConnection, limit: int = 500) -> list[dict[str, Any]]:
-    """Pending/stale links first, recent ones next; verifier re-reads N1 for these."""
-    return await fetch_dict_all(
+    """Recent links (tamper detection) plus oldest stale links (full rotation)."""
+    recent_limit = max(1, (limit * 4) // 5)
+    stale_limit = max(0, limit - recent_limit)
+    recent = await fetch_dict_all(
+        conn,
+        f"SELECT {_CUSTODY_COLUMNS} FROM custody ORDER BY seq DESC LIMIT %s",
+        (recent_limit,),
+    )
+    stale = await fetch_dict_all(
         conn,
         f"SELECT {_CUSTODY_COLUMNS} FROM custody "
         "ORDER BY last_verified_at ASC NULLS FIRST, seq DESC LIMIT %s",
-        (limit,),
-    )
+        (stale_limit,),
+    ) if stale_limit else []
+    seen: set[int] = set()
+    merged: list[dict[str, Any]] = []
+    for row in [*recent, *stale]:
+        seq = int(row["seq"])
+        if seq not in seen:
+            seen.add(seq)
+            merged.append(row)
+    return merged
 
 
 async def list_links(conn: AsyncConnection, *, after_seq: int = 0, limit: int = 1000) -> list[dict[str, Any]]:

@@ -1,0 +1,9 @@
+Lots invalides PoW préparés: 260 x 500 événements
+Premier instant fenêtre > 20000: [0.402, 20500.0, 8.0]
+Premier instant difficulté=8: [0.402, 8.0, 20500.0]
+Délai fenêtre>20000 -> difficulté=8: 0.0s
+Transitions difficulté: [{"t": 0.005, "difficulty": 6.0, "window": 1000.0}, {"t": 0.402, "difficulty": 8.0, "window": 20500.0}, {"t": 3.352, "difficulty": 6.0, "window": 13000.0}]
+Retour à 6 observé ~ 3.015s après le dernier envoi planifié
+Flood: 260 lots envoyés, status/cause={"429:pow": 260}
+Tests pendant le pic: {"valid_difficulty8_http": 202, "valid_difficulty8_body": {"status": "accepted", "batch_id": "54945fbe-60ac-4ea0-b459-99c34b3655b9", "seq": 184, "merkle_root": "1214f0caa80d6ec33110b189b45b9c03642b9b3aa907356aaac31d980c753cc1", "current_hash": "84b3fa9119379cae95e14c1c0b85652490dd93a4cb8b33edb80f8665b981965e"}, "valid_difficulty6_http": 429, "valid_difficulty6_body": {"detail": "preuve de travail insuffisante", "cause": "pow"}, "health_codes": [200, 200, 200, 200, 200], "health_latencies_s": [0.005, 0.003, 0.002, 0.004, 0.003]}
+Dernier échantillon: t=5.599 difficulty=6.0 window=0.0

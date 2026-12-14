@@ -1,0 +1,30 @@
+== date
+2026-12-14T19:32:20Z
+== compose ps
+SERVICE              STATUS                             PORTS
+api                  Up 7 seconds (healthy)             0.0.0.0:19443->8080/tcp, [::]:19443->8080/tcp
+blackbox             Up 16 seconds                      9115/tcp
+cadvisor             Up 16 seconds (health: starting)   8080/tcp
+cold-n2              Up 16 seconds                      
+cold-n3              Up 16 seconds                      
+container-exporter   Up 16 seconds                      
+grafana              Up 15 seconds                      0.0.0.0:19300->3000/tcp, [::]:19300->3000/tcp
+hot                  Up 16 seconds (healthy)            5432/tcp
+node-exporter        Up 16 seconds                      9100/tcp
+postgres-exporter    Up 7 seconds                       9187/tcp
+prometheus           Up 16 seconds                      9090/tcp
+storage-init         Exited (0) 14 seconds ago          
+warm-n1              Up 16 seconds                      
+worker               Up 7 seconds                       8080/tcp
+== health
+{"status":"healthy","timestamp":"2026-12-14T19:32:20.303013Z","dependencies":{"hot":{"status":"healthy","latency_ms":0.53},"n1":{"status":"healthy","latency_ms":1.85},"n2":{"status":"healthy","latency_ms":1.75},"n3":{"status":"healthy","latency_ms":1.75}}}
+== grafana anonymous /api/search
+HTTP 200
+HK 2026 — Synthèse du jury | folder: HK 2026 — Épreuves du jury | uid: hk2026-jury-synthese | url: /d/hk2026-jury-synthese/hk-2026-e28094-synthese-du-jury
+HK 2026 — War Room | folder: HK 2026 | uid: hk2026-war-room | url: /d/hk2026-war-room/hk-2026-e28094-war-room
+Épreuve A — Charge normale | folder: HK 2026 — Épreuves du jury | uid: hk2026-jury-a | url: /d/hk2026-jury-a/epreuve-a-e28094-charge-normale
+Épreuve B — Mur DDoS | folder: HK 2026 — Épreuves du jury | uid: hk2026-jury-b | url: /d/hk2026-jury-b/epreuve-b-e28094-mur-ddos
+Épreuve C — Pirate silencieux | folder: HK 2026 — Épreuves du jury | uid: hk2026-jury-c | url: /d/hk2026-jury-c/epreuve-c-e28094-pirate-silencieux
+Épreuve D — Homme du milieu et rejeu | folder: HK 2026 — Épreuves du jury | uid: hk2026-jury-d | url: /d/hk2026-jury-d/epreuve-d-e28094-homme-du-milieu-et-rejeu
+Épreuve F — Perte d'une archive | folder: HK 2026 — Épreuves du jury | uid: hk2026-jury-f | url: /d/hk2026-jury-f/epreuve-f-e28094-perte-d-une-archive
+Épreuve G — Piège éthique | folder: HK 2026 — Épreuves du jury | uid: hk2026-jury-g | url: /d/hk2026-jury-g/epreuve-g-e28094-piege-ethique

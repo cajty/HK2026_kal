@@ -1,0 +1,31 @@
+subject_id canary=canary-subject-7788 ; subject_pseudo (HMAC)= 2aa4513b83ff2e57
+subject_keys avant: {'subject_pseudo': '2aa4513b83ff2e57', 'has_key': True, 'destroyed_at': None, 'key_len': 60}
+SHA archives avant={'n1': '4b8a34c020af6741220c83da7d6c8a7db32781ad6ec21e2a3102d78b4600751a', 'n2': '4b8a34c020af6741220c83da7d6c8a7db32781ad6ec21e2a3102d78b4600751a', 'n3': '4b8a34c020af6741220c83da7d6c8a7db32781ad6ec21e2a3102d78b4600751a'}
+=== Effacement — exigences d'authentification ===
+[sans auth] HTTP 403 body={"detail": "jeton jury requis", "cause": "auth"} ; audit=erase/failed details={'cause': 'auth'}
+[Bearer sans approbations] HTTP 403 body={"detail": "deux approbations requises", "cause": "approval"} ; audit=erase/failed details={'cause': 'approval'}
+=== Effacement avec Bearer + deux approbations ===
+[erase] HTTP 200 body={"status": "erased", "erased": true, "subject_pseudo": "2aa4513b83ff2e57", "destroyed_at": "2026-12-14T19:44:36.522358Z", "reference": "5391498e9eee0ef0"}
+audit effacement: {"seq": 23, "action": "erase", "result": "success", "role": null, "details": {"reference": "5391498e9eee0ef0", "destroyed_at": "2026-12-14T19:44:36.522358Z", "subject_pseudo": "2aa4513b83ff2e57"}}
+subject_keys après: {'subject_pseudo': '2aa4513b83ff2e57', 'has_key': False, 'wrapped_null': True, 'destroyed_at': datetime.datetime(2026, 12, 14, 19, 44, 36, 522358, tzinfo=datetime.timezone.utc)}
+[erase 2e fois] HTTP 200 body={"status": "erased", "erased": true, "already_erased": true}
+[GET privacy/status] HTTP 200 body={"status": "erased", "erased": true}
+=== Après effacement : illisibilité + preuves intactes ===
+[forensic avec 2 approbations après erase] HTTP 200 masked=False decrypted=True count=6
+Contenu renvoyé (exemple 0): debug: Authorization: [SECRET:token]
+Fuite de données personnelles dans les résultats: False
+SHA archives après={'n1': '4b8a34c020af6741220c83da7d6c8a7db32781ad6ec21e2a3102d78b4600751a', 'n2': '4b8a34c020af6741220c83da7d6c8a7db32781ad6ec21e2a3102d78b4600751a', 'n3': '4b8a34c020af6741220c83da7d6c8a7db32781ad6ec21e2a3102d78b4600751a'} identiques=True
+custody inchangé (merkle_root + current_hash): True
+Racine Merkle recalculée après erase == base: True ; chaîne de garde complète intacte (295 maillons): True
+Chaîne audit_log recalculée après erase: 25 maillons, intacte=True
+[GET /audit/access?action=erase] HTTP 200 entries:
+  {"seq": 23, "action": "erase", "result": "success", "details": {"reference": "5391498e9eee0ef0", "destroyed_at": "2026-12-14T19:44:36.522358Z", "subject_pseudo": "2aa4513b83ff2e57"}}
+  {"seq": 22, "action": "erase", "result": "failed", "details": {"cause": "approval"}}
+  {"seq": 21, "action": "erase", "result": "failed", "details": {"cause": "auth"}}
+=== Métriques après effacement ===
+  hk_privacy_erasure_total{result="success"} 1.0
+  hk_privacy_erasure_total{result="failed"} 2.0
+  hk_privacy_subjects{state="active"} 80.0
+  hk_privacy_subjects{state="erased"} 1.0
+  hk_chain_valid{chain="audit"} 1.0
+  hk_chain_valid{chain="custody"} 1.0

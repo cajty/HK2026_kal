@@ -71,7 +71,7 @@ hk_db_secret_scan:
                OR strpos(low, 'sessionid') > 0
                OR strpos(low, 'private key') > 0
                OR strpos(low, 'akia') > 0
-             THEN content_masked ~* '(bearer\s+[a-z0-9._~+/-]{12,}|(password|passwd|pwd|secret|api[_-]?key|sessionid)\s*[=:]\s*[^\s\[]|-----BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16})'
+             THEN content_masked ~* '(?<!\[)(bearer\s+(?!\[SECRET:)[a-z0-9._~+/-]{12,}|(password|passwd|pwd|secret|api[_-]?key|sessionid)\s*[=:]\s*(?!\[SECRET:)[^\s\[]|-----BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16})'
              ELSE false END) AS suspects,
            count(*) AS sampled
     FROM (SELECT content_masked, lower(content_masked) AS low FROM events

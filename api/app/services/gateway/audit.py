@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
@@ -11,11 +12,12 @@ from psycopg import AsyncConnection
 from app.core import timeutil
 from app.core.auth import header_value
 from app.core.constants import HEADER_ROLE, FORENSIC_PAGE_LIMIT, INVESTIGATOR_ROLE
-from app.core.logging import sanitize_for_log
+from app.core.logging import get_logger, sanitize_for_log
 from app.core.metrics import metrics
 from app.services.hot_database import audit_repo
 
 DEFAULT_LIMIT = 50
+logger = get_logger("hk.audit")
 
 
 async def refresh_audit_chain_valid(conn: AsyncConnection) -> bool:
@@ -23,6 +25,19 @@ async def refresh_audit_chain_valid(conn: AsyncConnection) -> bool:
     valid = await audit_repo.verify_audit_chain(conn)
     metrics.chain_valid.labels(chain="audit").set(1 if valid else 0)
     return valid
+
+
+async def audit_chain_watch(app: Any, interval_s: float = 5.0) -> None:
+    """Publish hk_chain_valid{chain=\"audit\"} at startup and periodically."""
+    while True:
+        try:
+            async with app.state.db.connection(timeout=2) as conn:
+                await refresh_audit_chain_valid(conn)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:  # noqa: BLE001 - watcher must keep running
+            logger.error("audit chain watch error", error=type(exc).__name__)
+        await asyncio.sleep(interval_s)
 
 
 async def record_audit(

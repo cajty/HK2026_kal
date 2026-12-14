@@ -61,10 +61,15 @@ async def insert_events(
             "event_type, content_masked, leaf_index, leaf_hash, encrypted_personal) FROM STDIN"
         ) as copy:
             formatter = copy.formatter
+            chunks = []
+            append = chunks.append
             for row in rows:
                 data = formatter.write_row(row)
                 if data:
-                    await copy.write(data)
+                    append(data)
+            if chunks:
+                joined = b"".join(chunks) if isinstance(chunks[0], (bytes, bytearray)) else "".join(chunks)
+                await copy.write(joined)
     return len(rows)
 
 

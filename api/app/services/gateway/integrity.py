@@ -18,7 +18,7 @@ from app.services.n1_storage import store as n1_store
 from app.services.n2_storage import restore as n2_restore
 from app.services.n2_storage import store as n2_store
 
-VERIFY_BATCH_LIMIT = 100
+VERIFY_BATCH_LIMIT = 500
 VERIFY_CONCURRENCY = 8
 logger = get_logger("hk.integrity")
 
@@ -215,10 +215,13 @@ async def _mark_valid_links(app: Any, ok_batches: list[str], verified_at: dateti
         return
     async with app.state.db.connection(timeout=2) as conn:
         async with conn.transaction():
-            for batch_id in ok_batches:
-                await custody_repo.set_integrity_status(
-                    conn, batch_id, "valid", verified_at=verified_at
-                )
+            # Un seul UPDATE pour tout le lot : évite 300-500 allers-retours SQL par passage.
+            await conn.execute(
+                "UPDATE custody SET integrity_status = 'valid', "
+                "last_verified_at = COALESCE(%s, last_verified_at) "
+                "WHERE batch_id = ANY(%s::uuid[])",
+                (verified_at, ok_batches),
+            )
 
 
 async def _handle_mismatches(

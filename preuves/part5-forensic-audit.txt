@@ -1,0 +1,40 @@
+=== Partie 5 — Recherche forensique ===
+[sans rôle] HTTP 403 body={"detail": "accès forensique refusé (role)", "cause": "role"} ; audit +1 : {"seq": 9, "action": "forensic_denied", "result": "denied", "role": null, "case_id": "CASE-TEST-001", "reason": "Verification de conformite acces canary", "details": {"denial_reason": "role"}}
+[sans dossier] HTTP 403 body={"detail": "accès forensique refusé (case)", "cause": "case"} ; audit +1 : {"seq": 10, "action": "forensic_denied", "result": "denied", "role": "investigator", "case_id": null, "reason": "Verification de conformite acces canary", "details": {"denial_reason": "case"}}
+[sans justification] HTTP 403 body={"detail": "accès forensique refusé (reason)", "cause": "reason"} ; audit +1 : {"seq": 11, "action": "forensic_denied", "result": "denied", "role": "investigator", "case_id": "CASE-TEST-001", "reason": null, "details": {"denial_reason": "reason"}}
+[justification trop courte] HTTP 403 body={"detail": "accès forensique refusé (reason)", "cause": "reason"} ; audit +1 : {"seq": 12, "action": "forensic_denied", "result": "denied", "role": "investigator", "case_id": "CASE-TEST-001", "reason": "court", "details": {"denial_reason": "reason"}}
+[3 en-têtes] HTTP 200 en 0.015s (<2s) masked=True decrypted=False count=6 audit+=1
+Preuve Merkle vérifiée pour chaque résultat:
+  [0] log_id=d9664486-ae96-4bb7-a0c1-62fec14d8761 leaf=c53af66642f5d02d... siblings=3 root=eed6e8f84c14d95d... valid=True verify=True content=debug: Authorization: [SECRET:token]
+  [1] log_id=f932abac-940d-47e6-a1b9-99ec8e474f83 leaf=8c4100939f1c6b4e... siblings=3 root=eed6e8f84c14d95d... valid=True verify=True content=login failed [SECRET:password]
+  [2] log_id=aec3e1da-f832-4d8e-84f6-1543f13e1082 leaf=c25b74365e6304c9... siblings=3 root=eed6e8f84c14d95d... valid=True verify=True content=upstream Cookie: [SECRET:cookie]; Path=/; HttpOnly
+  [3] log_id=5a1e33fe-fcba-4786-8eda-f00bc1267c40 leaf=1f3f0010c322636f... siblings=3 root=eed6e8f84c14d95d... valid=True verify=True content=config dump [SECRET:key]
+  [4] log_id=3778fd13-7858-49ef-97f5-915b6e6f0365 leaf=e78f719fa606a719... siblings=3 root=eed6e8f84c14d95d... valid=True verify=True content=stack [SECRET:key]
+  [5] log_id=e7f8345a-f1c6-4bbf-8967-bc285134d630 leaf=f03d104833a25ecc... siblings=3 root=eed6e8f84c14d95d... valid=True verify=True content=custom variants: Authorization: [SECRET:token] [SECRET:password] cooki
+Exemple bloc custody: {"batch_id": "7d32c484-17e6-4833-b294-013f24cf008e", "source_module": "hkverify-canary", "received_at": "2026-12-14T19:37:37.224355Z", "storage_nodes": ["n1", "n2", "n3"], "chain_valid": true, "signature_valid": true, "integrity_status": "valid"}
+[une seule approbation A] HTTP 403 body={"detail": "accès forensique refusé (approval)", "cause": "approval"}
+  audit: {"seq": 14, "action": "forensic_denied", "result": "denied", "role": "investigator", "case_id": "CASE-TEST-001", "reason": "Verification de conformite acces canary", "details": {"denial_reason": "appr
+[deux approbations] HTTP 200 masked=False decrypted=True count=6 audit+=2
+  contenu déchiffré exemple: {"actor":"canary-actor-9900","dst_ip":"203.0.113.172","free_text":"debug: Authorization: [SECRET:token]","src_ip":"198.51.100.171","subject_id":"canary-subject-7788"}
+  audit après déchiffrement: [{'seq': 16, 'action': 'forensic_decrypt', 'result': 'allowed'}, {'seq': 15, 'action': 'forensic_search', 'result': 'allowed'}, {'seq': 14, 'action': 'forensic_denied', 'result': 'denied'}, {'seq': 13, 'action': 'forensic_search', 'result': 'allowed'}]
+[export massif limit=101] HTTP 429 body={"detail": "accès forensique refusé (export)", "cause": "export"} ; audit action=forensic_denied details={'denial_reason': 'export'}
+[export massif offset+limit>500] HTTP 429 body={"detail": "accès forensique refusé (export)", "cause": "export"} ; audit action=forensic_denied details={'denial_reason': 'export'}
+[GET /audit/access sans rôle] HTTP 403 body={"detail": "rôle investigator requis", "cause": "role"}
+[GET /audit/access investigator] HTTP 200 entries=5 chain_valid=True pagination={'limit': 5, 'offset': 0, 'total': 19, 'count': 5}
+Chaîne audit_log recalculée: 20 maillons, intacte=True (genesis 64 zéros, chaque hash = SHA256(previous_hash + canonical_json(ligne)))
+Données personnelles/secret canary dans audit_log: []
+=== Métriques Partie 5 (forensic/audit) ===
+  hk_forensic_access_total{result="allowed"} 3.0
+  hk_forensic_access_total{result="denied"} 8.0
+  hk_chain_valid{chain="audit"} 1.0
+  hk_chain_valid{chain="custody"} 1.0
+  hk_audit_entries_total{action="forensic_denied",result="denied"} 7.0
+  hk_audit_entries_total{action="forensic_search",result="allowed"} 2.0
+  hk_audit_entries_total{action="forensic_decrypt",result="allowed"} 1.0
+  hk_audit_entries_total{action="audit_access",result="denied"} 1.0
+  hk_audit_entries_total{action="audit_access",result="allowed"} 1.0
+  hk_forensic_denials_total{reason="role"} 2.0
+  hk_forensic_denials_total{reason="case"} 1.0
+  hk_forensic_denials_total{reason="reason"} 2.0
+  hk_forensic_denials_total{reason="approval"} 1.0
+  hk_forensic_denials_total{reason="export"} 2.0

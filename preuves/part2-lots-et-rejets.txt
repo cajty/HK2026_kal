@@ -1,0 +1,44 @@
+=== PARTIE 2 — lots nominaux et sample-corpus ===
+Les fixtures sample-corpus sont datées du 2026-01-15 : created_at est rafraîchi à now() (champ non signé, signature/PoW inchangés) sauf pour le cas horloge.
+[valid generator 25 evts] HTTP 202 {"status": "accepted", "batch_id": "43e44904-b97d-4dfe-8475-8055a7e754d0", "seq": 1, "merkle_root": "01eba0d21afd5a37e36ebd3f5eaa247b29b71877468e24934d6e29149c33b797", "current_hash": "b345d5be8f81b53
+[01-normal-batch.json] HTTP 202 {"status": "accepted", "batch_id": "9f053821-8646-48ad-8f52-e577e2cbb9ab", "seq": 2, "merkle_root": "21f50a8d053e605e66e05b9d0f68fa7aa4b410525653b72057032453005e1615", "current_has
+[02-mixed-security-batch.json] HTTP 202 {"status": "accepted", "batch_id": "52c78044-3381-4e4e-8250-d7961b6cd99f", "seq": 3, "merkle_root": "cb5b44a978f9f4c22016f3f91518bc6bbd9e0f887a1b02402c56d9581018ab2c", "current_has
+[03-secret-leak-batch.json] HTTP 202 {"status": "accepted", "batch_id": "5f514dc6-ef82-4b06-9178-16ad98f24fa2", "seq": 4, "merkle_root": "05c9d4ed1341a4cd4156b96521a1523886b598bcc30eab1b946e6496d7645ccb", "current_has
+[05-replay-first.json] HTTP 202 {"status": "accepted", "batch_id": "a3413a6e-46f7-41bf-b6fa-2ae1acc7c550", "seq": 5, "merkle_root": "3dc0dab790b13c3e437b012cad786d2708882fec1c7fa947f94ca51c5858c6f4", "current_has
+[04-invalid-signature-batch.json] HTTP 403 body={"detail": "signature invalide", "cause": "signature"}
+  rejections row: {'batch_id': '11111111-1111-4111-8111-111111111111', 'cause': 'signature', 'http_code': 403} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+  objets MinIO avant/après: {'n1': 5, 'n2': 10, 'n3': 10} -> {'n1': 5, 'n2': 10, 'n3': 10}
+[06-replay-copy.json] HTTP 409 body={"detail": "lot d\u00e9j\u00e0 accept\u00e9", "cause": "replay"}
+  rejections row: {'batch_id': 'a3413a6e-46f7-41bf-b6fa-2ae1acc7c550', 'cause': 'replay', 'http_code': 409} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+[07-insufficient-pow-batch.json] HTTP 429 body={"detail": "preuve de travail insuffisante", "cause": "pow"}
+  rejections row: {'batch_id': 'f1e38323-d7b3-4c0e-8f88-b6eb9a4e3344', 'cause': 'pow', 'http_code': 429} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+[08-clock-skew-future.json] HTTP 422 body={"detail": "horodatage hors fen\u00eatre", "cause": "clock"}
+  rejections row: {'batch_id': 'f9770de7-a2f9-483d-a16a-9fd2708bdb46', 'cause': 'clock', 'http_code': 422} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+[cumul structure+pow] HTTP 422 body={"detail": "structure invalide: cl\u00e9s d'enveloppe", "cause": "structure"}
+  rejections row: {'batch_id': 'not-a-uuid', 'cause': 'structure', 'http_code': 422} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+[cumul hash+pow] HTTP 429 body={"detail": "preuve de travail insuffisante", "cause": "pow"}
+  rejections row: {'batch_id': '111d869f-20a6-47b6-b269-e7d920c3e2a5', 'cause': 'pow', 'http_code': 429} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+[autre clé signée correctement] HTTP 403 body={"detail": "empreinte de cl\u00e9 refus\u00e9e", "cause": "key"}
+  rejections row: {'batch_id': 'c2b8f20f-2022-44df-97c6-fb959754cfc4', 'cause': 'key', 'http_code': 403} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+[replay fresh #1] HTTP 202
+  objets MinIO avant/après: {'n1': 6, 'n2': 12, 'n3': 12} -> {'n1': 6, 'n2': 12, 'n3': 12}
+[replay fresh #2] HTTP 409 body={"detail": "lot d\u00e9j\u00e0 accept\u00e9", "cause": "replay"}
+  rejections row: {'batch_id': '9bcfcfae-7d8e-4648-9154-0e15def5fdf5', 'cause': 'replay', 'http_code': 409} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+[horloge -5min] HTTP 422 body={"detail": "horodatage hors fen\u00eatre", "cause": "clock"}
+  rejections row: {'batch_id': '23e483f1-35cd-436a-91d0-71bf3b2c77df', 'cause': 'clock', 'http_code': 422} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+[horloge +5min] HTTP 422 body={"detail": "horodatage hors fen\u00eatre", "cause": "clock"}
+  rejections row: {'batch_id': '406c6782-5196-4dc1-ac9f-7dadbb5bda3a', 'cause': 'clock', 'http_code': 422} ; minio_zero_trace=True
+  deltas: events=0 custody=0 rejections=1 -> zero-trace=True
+
+=== Résumé final ===
+custody rows=6 events=79 rejections=10
+causes: [{"cause": "clock", "http_code": 422, "c": 3}, {"cause": "key", "http_code": 403, "c": 1}, {"cause": "pow", "http_code": 429, "c": 2}, {"cause": "replay", "http_code": 409, "c": 2}, {"cause": "signature", "http_code": 403, "c": 1}, {"cause": "structure", "http_code": 422, "c": 1}]

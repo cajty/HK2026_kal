@@ -1,0 +1,14 @@
+== root redirect
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: text/html; charset=UTF-8
+X-Content-Type-Options: nosniff
+X-Frame-Options: deny
+X-Xss-Protection: 1; mode=block
+Date: Mon, 14 Dec 2026 19:32:24 GMT
+Transfer-Encoding: chunked
+
+== /api/dashboards/home
+HK 2026 — Synthèse du jury hk2026-jury-synthese General
+== /api/folders
+[('Shared with me', 'sharedwithme'), ('HK 2026', 'fg79nc5rdtmgwe'), ('HK 2026 — Épreuves du jury', 'cg79ncaxf9dkwe')]

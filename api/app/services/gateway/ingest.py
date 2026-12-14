@@ -151,7 +151,11 @@ def _validate_envelope_fields(raw: dict[str, Any]) -> None:
 def _validate_logs(logs: Any) -> None:
     if not isinstance(logs, list) or not (1 <= len(logs) <= 500):
         raise StructureError("structure invalide: logs")
-    if not all(_valid_event(event) for event in logs):
+    try:
+        shaped = msgspec.convert(logs, type=list[_EventShape], strict=True)
+    except (msgspec.ValidationError, TypeError):
+        raise StructureError("structure invalide: événement") from None
+    if not all(_UUID_RE.match(shape.log_id) and _DATETIME_RE.match(shape.timestamp) for shape in shaped):
         raise StructureError("structure invalide: événement")
 
 
@@ -381,7 +385,9 @@ async def record_acceptance(
     """Accepted path: clean events, custody link (serialized chain), metrics."""
     logs = batch["logs"]
     p0 = time.perf_counter()
-    cleaned = await cleaning.clean_batch(conn, batch, hmac_key=hmac_key, master_key=master_key)
+    cleaned = await cleaning.clean_batch(
+        conn, batch, hmac_key=hmac_key, master_key=master_key, build_archive=False
+    )
     p1 = time.perf_counter()
     # Heavy writes happen before the serialized custody chain lock section.
     await events_repo.insert_events(conn, batch["batch_id"], cleaned.event_rows)
