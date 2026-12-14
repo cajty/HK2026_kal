@@ -521,7 +521,7 @@ async def process_pending_archive_jobs(
     return len(jobs)
 
 
-async def archive_worker_loop(app: Any, *, interval_s: float = 0.1, limit: int = 10) -> None:
+async def archive_worker_loop(app: Any, *, interval_s: float = 0.05, limit: int = 2) -> None:
     """Poll durable archive outbox continuously; N-node outages stay pending and retry."""
     worker_id = f"archive-{os.getpid()}"
     tick = 0
