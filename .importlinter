@@ -1,0 +1,14 @@
+[importlinter]
+root_packages =
+    app
+
+[importlinter:contract:architecture-layers]
+name = Architecture API (routes -> gateway -> hot_database -> stockage -> core)
+type = layers
+layers =
+    app.routes
+    app.services.gateway
+    app.services.hot_database
+    app.services.n2_storage | app.services.n3_storage
+    app.services.n1_storage
+    app.core

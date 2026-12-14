@@ -1,0 +1,10 @@
+[MAIN]
+jobs=0
+
+[MESSAGES CONTROL]
+disable=all
+enable=duplicate-code
+
+[SIMILARITIES]
+ignore-imports=yes
+min-similarity-lines=4

@@ -1,0 +1,185 @@
+<mxfile host="65bd71144e">
+    <diagram id="p1" name="1. Problème &amp; données">
+        <mxGraphModel dx="1411" dy="1327" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1422" pageHeight="900" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="p1-1" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=20;fontColor=#0f172a;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontStyle=1;" value="HK 2026 — Phase 1 « Chronique de confiance » : le problème, les données, ce qu&#39;il faut faire" vertex="1">
+                    <mxGeometry height="40" width="1360" x="30" y="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#fff7ed;strokeColor=#c2410c;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;LE PROBLÈME&lt;/b&gt;&lt;br&gt;&lt;br&gt;Un service public journalise tout (connexions, requêtes, erreurs). Ces logs = &lt;b&gt;preuve après cyberattaque&lt;/b&gt;.&lt;br&gt;Mais ils contiennent des données personnelles (IP, identifiants) et parfois des &lt;b&gt;mots de passe en clair&lt;/b&gt;." vertex="1">
+                    <mxGeometry height="180" width="390" x="30" y="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;LE DILEMME&lt;/b&gt;&lt;br&gt;&lt;br&gt;1) Une preuve ne doit &lt;b&gt;jamais&lt;/b&gt; être modifiée → immutable, hash/Merkle.&lt;br&gt;&lt;br&gt;2) Une personne a le droit de faire &lt;b&gt;effacer ses données&lt;/b&gt; → effacement (RGPD).&lt;br&gt;&lt;br&gt;Comment être inaltérable ET effaçable ?" vertex="1">
+                    <mxGeometry height="190" width="390" x="30" y="275" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;LA RÉPONSE : CRYPTO-EFFACEMENT&lt;/b&gt;&lt;br&gt;&lt;br&gt;1. Chaque log est haché dans un &lt;b&gt;arbre de Merkle&lt;/b&gt; → toute modif casse la preuve.&lt;br&gt;2. Données perso archivées chiffrées avec une &lt;b&gt;clé par sujet&lt;/b&gt;.&lt;br&gt;3. Effacer Jean = &lt;b&gt;détruire sa clé&lt;/b&gt; (wrapped_key = NULL).&lt;br&gt;→ L&#39;archive + la preuve restent valides, les données de Jean deviennent illisibles." vertex="1">
+                    <mxGeometry height="200" width="390" x="30" y="485" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;3 RÈGLES À NE JAMAIS OUBLIER&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Un lot refusé ne laisse &lt;b&gt;aucune trace&lt;/b&gt; dans la base ni les archives (juste 1 ligne pseudonymisée dans &lt;b&gt;rejections&lt;/b&gt;).&lt;br&gt;• Un secret n&#39;est &lt;b&gt;jamais&lt;/b&gt; enregistré en clair, nulle part.&lt;br&gt;• Tout fonctionne &lt;b&gt;hors ligne&lt;/b&gt;, sans intervention manuelle." vertex="1">
+                    <mxGeometry height="160" width="390" x="30" y="705" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#475569;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=left;" value="&lt;b&gt;EXEMPLE D&#39;ÉVÉNEMENT REÇU&lt;/b&gt; (KIT/sample-corpus/03-secret-leak-batch.json)&lt;br&gt;&lt;br&gt;&lt;font face=&#39;Courier New&#39;&gt;{&lt;br&gt;&amp;nbsp;&quot;log_id&quot;: &quot;d2ba9053-...&quot;,&lt;br&gt;&amp;nbsp;&quot;timestamp&quot;: &quot;2026-01-15T10:00:00Z&quot;,&lt;br&gt;&amp;nbsp;&quot;source_type&quot;: &quot;http&quot;,&lt;br&gt;&amp;nbsp;&quot;source_node&quot;: &quot;node-04&quot;,&lt;br&gt;&amp;nbsp;&quot;src_ip&quot;: &quot;198.51.100.147&quot;,&lt;br&gt;&amp;nbsp;&quot;dst_ip&quot;: &quot;203.0.113.149&quot;,&lt;br&gt;&amp;nbsp;&quot;subject_id&quot;: &quot;subject-022&quot;,&lt;br&gt;&amp;nbsp;&quot;actor&quot;: &quot;user-023&quot;,&lt;br&gt;&amp;nbsp;&quot;action&quot;: &quot;debug_output&quot;,&lt;br&gt;&amp;nbsp;&quot;status&quot;: 500,&lt;br&gt;&amp;nbsp;&quot;free_text&quot;: &quot;debug: Authorization:&lt;br&gt;&amp;nbsp;&amp;nbsp;Bearer HKDEV-token-1000-...&quot;,&lt;br&gt;&amp;nbsp;&quot;event_type&quot;: &quot;secret_leak&quot;&lt;br&gt;}&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="420" width="460" x="450" y="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ecfeff;strokeColor=#0e7490;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;CE QUE VOUS EN FAITES (Partie 3)&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;src_ip, dst_ip, subject_id, actor&lt;/b&gt; → HMAC-SHA256 avec HK_HMAC_KEY (pseudonyme, jamais simple SHA-256).&lt;br&gt;• &lt;b&gt;free_text&lt;/b&gt; → masquer les secrets AVANT stockage (password, Bearer, cookie, API key, clé privée) → &lt;font face=&#39;Courier New&#39;&gt;[SECRET:token]&lt;/font&gt; + compteur hk_secret_redactions_total{kind}.&lt;br&gt;• Minimiser : garder seulement les champs utiles à la sécurité.&lt;br&gt;• Chiffrer les données perso avec la clé du sujet (subject_keys, AES-GCM)." vertex="1">
+                    <mxGeometry height="230" width="460" x="450" y="515" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#475569;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=left;" value="&lt;b&gt;EXEMPLE DE LOT (ENVELOPPE)&lt;/b&gt; (même fichier)&lt;br&gt;&lt;br&gt;&lt;font face=&#39;Courier New&#39;&gt;{&lt;br&gt;&amp;nbsp;&quot;batch_id&quot;: &quot;5f514dc6-...&quot;,&lt;br&gt;&amp;nbsp;&quot;created_at&quot;: &quot;2026-01-15T10:00:00Z&quot;,&lt;br&gt;&amp;nbsp;&quot;source_module&quot;: &quot;hk2026-generator-dev&quot;,&lt;br&gt;&amp;nbsp;&quot;public_key&quot;: &quot;&amp;lt;DER Base64&amp;gt;&quot;,&lt;br&gt;&amp;nbsp;&quot;payload_hash&quot;: &quot;ad087fd1...&quot;,&lt;br&gt;&amp;nbsp;&quot;signature&quot;: &quot;&amp;lt;ECDSA P-256 DER&amp;gt;&quot;,&lt;br&gt;&amp;nbsp;&quot;pow_challenge&quot;: &quot;...&quot;,&lt;br&gt;&amp;nbsp;&quot;pow_nonce&quot;: 13,&lt;br&gt;&amp;nbsp;&quot;pow_difficulty&quot;: 6,&lt;br&gt;&amp;nbsp;&quot;logs&quot;: [ 8 événements ]&lt;br&gt;}&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="420" width="440" x="950" y="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#fefce8;strokeColor=#a16207;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;LES 7 CONTRÔLES D&#39;ABORD (Partie 2)&lt;/b&gt;&lt;br&gt;&lt;br&gt;1. structure / 500 événements max → 422&lt;br&gt;2. PoW sur payload_hash annoncé → 429&lt;br&gt;3. SHA-256(logs canonique) == payload_hash → 422&lt;br&gt;4. empreinte clé == HK_GENERATOR_KEY_FINGERPRINT → 403&lt;br&gt;5. signature ECDSA P-256 valide → 403&lt;br&gt;6. fraîcheur |now − created_at| &amp;lt; 120 s → 422&lt;br&gt;7. batch_id jamais vu (anti-rejeu) → 409&lt;br&gt;&lt;br&gt;Échec au 1er contrôle raté : code + 1 ligne rejections, rien ailleurs. OK → 202." vertex="1">
+                    <mxGeometry height="230" width="440" x="950" y="515" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1-10" edge="1" parent="1" source="p1-6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontSize=11;fontColor=#475569;" target="p1-8" value="logs[] sont signés">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="p2" name="2. Cas d&#39;usage — réception">
+        <mxGraphModel dx="1719" dy="872" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1422" pageHeight="900" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="p2-1" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=19;fontColor=#0f172a;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontStyle=1;" value="Partie 2 — POST /ingest/batch : les 7 contrôles dans l&#39;ordre + les 8 cas d&#39;usage du sample-corpus" vertex="1">
+                    <mxGeometry height="40" width="1360" x="30" y="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;1. STRUCTURE&lt;/b&gt;&lt;br&gt;&lt;br&gt;Schéma JSON valide&lt;br&gt;1 à 500 événements&lt;br&gt;&lt;br&gt;&lt;font color=&#39;#b91c1c&#39;&gt;&lt;b&gt;ÉCHEC → 422 structure&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="190" width="152" x="30" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;2. PREUVE DE TRAVAIL&lt;/b&gt;&lt;br&gt;&lt;br&gt;SHA256(challenge:payload_hash:nonce)&lt;br&gt;6 bits si ≤20k ev/s&lt;br&gt;8 bits au-delà → hk_pow_difficulty&lt;br&gt;&lt;br&gt;&lt;font color=&#39;#b91c1c&#39;&gt;&lt;b&gt;ÉCHEC → 429 pow&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="190" width="152" x="196" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-4" edge="1" parent="1" source="p2-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#334155;" target="p2-3" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;3. HASH&lt;/b&gt;&lt;br&gt;&lt;br&gt;SHA-256(logs canonique)&lt;br&gt;== payload_hash annoncé&lt;br&gt;&lt;br&gt;&lt;font color=&#39;#b91c1c&#39;&gt;&lt;b&gt;ÉCHEC → 422 hash&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="190" width="152" x="362" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-6" edge="1" parent="1" source="p2-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#334155;" target="p2-5" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;4. CLÉ&lt;/b&gt;&lt;br&gt;&lt;br&gt;empreinte SHA-256(public_key)&lt;br&gt;== HK_GENERATOR_KEY_FINGERPRINT&lt;br&gt;&lt;br&gt;&lt;font color=&#39;#b91c1c&#39;&gt;&lt;b&gt;ÉCHEC → 403 key&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="190" width="152" x="528" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-8" edge="1" parent="1" source="p2-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#334155;" target="p2-7" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;5. SIGNATURE&lt;/b&gt;&lt;br&gt;&lt;br&gt;ECDSA P-256/SHA-256 DER&lt;br&gt;sur logs canonique&lt;br&gt;&lt;br&gt;&lt;font color=&#39;#b91c1c&#39;&gt;&lt;b&gt;ÉCHEC → 403 signature&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="190" width="152" x="694" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-10" edge="1" parent="1" source="p2-7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#334155;" target="p2-9" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;6. FRAÎCHEUR&lt;/b&gt;&lt;br&gt;&lt;br&gt;created_at à moins de 120 s&lt;br&gt;de l&#39;horloge serveur (±)&lt;br&gt;&lt;br&gt;&lt;font color=&#39;#b91c1c&#39;&gt;&lt;b&gt;ÉCHEC → 422 clock&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="190" width="152" x="860" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-12" edge="1" parent="1" source="p2-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#334155;" target="p2-11" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;7. REJEU&lt;/b&gt;&lt;br&gt;&lt;br&gt;batch_id jamais&lt;br&gt;accepté auparavant&lt;br&gt;&lt;br&gt;&lt;font color=&#39;#b91c1c&#39;&gt;&lt;b&gt;ÉCHEC → 409 replay&lt;/b&gt;&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="190" width="152" x="1026" y="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-14" edge="1" parent="1" source="p2-11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#334155;" target="p2-13" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;ACCEPTÉ&lt;/b&gt;&lt;br&gt;202 (ou 200)&lt;br&gt;&lt;br&gt;→ nettoyer, ranger, prouver&lt;br&gt;(page 3)" vertex="1">
+                    <mxGeometry height="150" width="190" x="1200" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-16" edge="1" parent="1" source="p2-13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=11;fontColor=#15803d;" target="p2-15" value="OK">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;RÈGLE COMMUNE À TOUS LES REFUS&lt;/b&gt; — Au premier contrôle raté : réponse HTTP indiquée, &lt;b&gt;rien&lt;/b&gt; écrit dans &lt;font face=&#39;Courier New&#39;&gt;events&lt;/font&gt;, &lt;font face=&#39;Courier New&#39;&gt;custody&lt;/font&gt; ni MinIO (N1/N2/N3). Seule trace : &lt;b&gt;1 ligne dans &lt;font face=&#39;Courier New&#39;&gt;rejections&lt;/font&gt;&lt;/b&gt; = date, batch_id, cause, code, expéditeur pseudonymisé HMAC(HK_HMAC_KEY, source_module + &#39;|&#39; + IP) tronqué à 16 car. &lt;b&gt;Jamais&lt;/b&gt; le contenu du lot. + métrique hk_rejections_total{cause}." vertex="1">
+                    <mxGeometry height="78" width="1330" x="40" y="320" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;CAS 01-normal-batch.json&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Données :&lt;/b&gt; 10 logs, tous event_type=normal, signature/PoW/hash valides.&lt;br&gt;&lt;br&gt;&lt;b&gt;Résultat :&lt;/b&gt; Aucun échec → 202.&lt;br&gt;&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; Accepter. Nettoyer, pseudonymiser, archiver, Merkle + chaîne de garde, métriques." vertex="1">
+                    <mxGeometry height="195" width="322" x="40" y="425" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;CAS 02-mixed-security-batch.json&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Données :&lt;/b&gt; 25 logs : normal + ddos, brute_force, sqli (même lot).&lt;br&gt;&lt;br&gt;&lt;b&gt;Résultat :&lt;/b&gt; Aucun échec → 202.&lt;br&gt;&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; Accepter et classer : garder event_type, alimenter les métriques / tableaux de bord A/B/D." vertex="1">
+                    <mxGeometry height="195" width="322" x="382" y="425" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ccfbf1;strokeColor=#0f766e;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;CAS 03-secret-leak-batch.json&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Données :&lt;/b&gt; 8 logs event_type=secret_leak ; free_text contient Bearer token, password=HKDEV-pass-... etc.&lt;br&gt;&lt;br&gt;&lt;b&gt;Résultat :&lt;/b&gt; Accepté APRÈS rédaction → 202.&lt;br&gt;&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; Masquer AVANT stockage ([SECRET:token|password|cookie|key]), compter hk_secret_redactions_total{kind}. Aucun secret en clair dans events, N1/N2/N3, logs Docker. Tableau G : secrets en clair = 0." vertex="1">
+                    <mxGeometry height="195" width="322" x="724" y="425" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;CAS 04-invalid-signature-batch.json&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Données :&lt;/b&gt; batch_id 11111111-... ; payload_hash/signature incohérents (signature invalide).&lt;br&gt;&lt;br&gt;&lt;b&gt;Résultat :&lt;/b&gt; Échec contrôle 5 (signature) → 403.&lt;br&gt;&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; Refuser, 1 ligne rejections (cause=signature), rien dans events/custody/MinIO." vertex="1">
+                    <mxGeometry height="195" width="322" x="1066" y="425" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;CAS 05-replay-first.json&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Données :&lt;/b&gt; batch_id a3413a6e-... , 6 logs, lot valide.&lt;br&gt;&lt;br&gt;&lt;b&gt;Résultat :&lt;/b&gt; Premier passage : 202.&lt;br&gt;&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; Accepter normalement (mémoriser batch_id)." vertex="1">
+                    <mxGeometry height="195" width="322" x="40" y="640" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;CAS 06-replay-copy.json&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Données :&lt;/b&gt; Copie exacte de 05 (même batch_id).&lt;br&gt;&lt;br&gt;&lt;b&gt;Résultat :&lt;/b&gt; Échec contrôle 7 (rejeu) → 409.&lt;br&gt;&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; Refuser, ligne rejections cause=replay, rien en base/archives." vertex="1">
+                    <mxGeometry height="195" width="322" x="382" y="640" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;CAS 07-insufficient-pow-batch.json&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Données :&lt;/b&gt; pow_difficulty=8 affiché mais nonce 0 → PoW insuffisante pour la difficulté exigée (6 bits à charge normale).&lt;br&gt;&lt;br&gt;&lt;b&gt;Résultat :&lt;/b&gt; Échec contrôle 2 (PoW) → 429.&lt;br&gt;&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; Refuser gratuitement (1 SHA-256), cause=pow. Le champ pow_difficulty client ne compte pas : le serveur impose 6/8." vertex="1">
+                    <mxGeometry height="195" width="322" x="724" y="640" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2-25" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" value="&lt;b&gt;CAS 08-clock-skew-future.json&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Données :&lt;/b&gt; created_at = 2036-01-15T10:00:00Z (décalé dans le futur).&lt;br&gt;&lt;br&gt;&lt;b&gt;Résultat :&lt;/b&gt; Échec contrôle 6 (fraîcheur &gt; 120 s) → 422.&lt;br&gt;&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; Refuser, cause=clock, rien en base/archives." vertex="1">
+                    <mxGeometry height="195" width="322" x="1066" y="640" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="p3" name="3. Après acceptation, pannes, éthique, charge">
+        <mxGraphModel dx="1422" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1422" pageHeight="900" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="p3-1" value="Parties 3 à 6 — ce que vous faites d&#39;un lot accepté + cas attaque / panne / éthique / charge" style="text;html=1;whiteSpace=wrap;fontSize=19;fontColor=#0f172a;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="30" y="15" width="1360" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-2" value="&lt;b&gt;LOT ACCEPTÉ (202)&lt;/b&gt;&lt;br&gt;&lt;br&gt;logs reçus en clair" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="30" y="80" width="240" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-3" value="&lt;b&gt;1. NETTOYER&lt;/b&gt;&lt;br&gt;&lt;br&gt;minimiser • HMAC pseudonymes (IP, subject_id, actor) • masquer secrets • chiffrer par sujet (AES-GCM, clé sujet enveloppée par HK_MASTER_KEY)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#eef2ff;strokeColor=#3730a3;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="290" y="80" width="250" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#3730a3;strokeWidth=2;fontSize=11;fontColor=#3730a3;" edge="1" parent="1" source="p3-2" target="p3-3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-5" value="&lt;b&gt;2. RANGER — 4 lieux&lt;/b&gt;&lt;br&gt;&lt;br&gt;Hot : table events (24 h auto)&lt;br&gt;N1 warm : objet + versioning&lt;br&gt;N2/N3 cold : même objet + manifeste (feuilles Merkle, racine, hash) — WORM&lt;br&gt;écritures &amp;lt; 5 s" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#eef2ff;strokeColor=#3730a3;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="550" y="80" width="250" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#3730a3;strokeWidth=2;fontSize=11;fontColor=#3730a3;" edge="1" parent="1" source="p3-3" target="p3-5">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-7" value="&lt;b&gt;3. PROUVER&lt;/b&gt;&lt;br&gt;&lt;br&gt;Merkle : feuille = SHA256(canonical(event)) ; racine hex&lt;br&gt;Garde : SHA256(prev:batch_id:payload_hash:merkle_root:created_at:source_module:pow_nonce:pow_difficulty) ; 1 lot à la fois, prev=64 zéros au 1er ; UNIQUE(prev)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#eef2ff;strokeColor=#3730a3;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="810" y="80" width="250" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#3730a3;strokeWidth=2;fontSize=11;fontColor=#3730a3;" edge="1" parent="1" source="p3-5" target="p3-7">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-9" value="&lt;b&gt;4. EXPOSER&lt;/b&gt;&lt;br&gt;&lt;br&gt;GET /storage/status&lt;br&gt;/metrics (14 obligatoires + 15 dashboard)&lt;br&gt;Grafana War Room + tableaux épreuves" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fillColor=#eef2ff;strokeColor=#3730a3;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="1070" y="80" width="250" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#3730a3;strokeWidth=2;fontSize=11;fontColor=#3730a3;" edge="1" parent="1" source="p3-7" target="p3-9">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-11" value="CAS D&#39;USAGE AVANCÉS — ÉPREUVES DU JURY" style="text;html=1;whiteSpace=wrap;fontSize=15;fontColor=#0f172a;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="30" y="270" width="800" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-12" value="&lt;b&gt;ÉPREUVE C — PIRATE SILENCIEUX&lt;br&gt;(Partie 4, corruption N1)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Situation :&lt;/b&gt; 1 octet d&#39;un objet N1 modifié + hash voisin falsifié.&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; vérificateur toutes les ≤10 s relit N1 récent, recalcule SHA-256, compare au hash attendu de &lt;b&gt;custody&lt;/b&gt; ou du &lt;b&gt;manifeste N2&lt;/b&gt; (jamais N1). Détection &amp;lt; 15 s → integrity_incidents + audit_log → recopier l&#39;objet sain depuis N2 (nouvelle version N1) → clôturer incident.&lt;br&gt;&lt;b&gt;Preuve :&lt;/b&gt; GET /integrity/status, POST /integrity/verify (Bearer jury), hk_restorations_total{source=n2,target=n1}, hk_chain_valid{chain=custody}=1." style="rounded=1;whiteSpace=wrap;html=1;fontSize=9;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="30" y="305" width="440" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-13" value="&lt;b&gt;ÉPREUVE F — PERTE ARCHIVE N2&lt;br&gt;(Partie 4)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Situation :&lt;/b&gt; docker compose stop cold-n2 puis start.&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; l&#39;ingestion continue sans aucune erreur 5xx ; hk_storage_healthy{node=n2}=0 en &amp;lt; 30 s (alerte Grafana) ; mettre en attente les copies N2. Au retour : recopier les objets manquants vers N2 et vérifier en &amp;lt; 2 min ; hk_replication_pending_objects, hk_replication_lag_seconds{node}.&lt;br&gt;&lt;b&gt;Règle :&lt;/b&gt; redémarrer un conteneur ne perd aucune donnée." style="rounded=1;whiteSpace=wrap;html=1;fontSize=9;fillColor=#ffedd5;strokeColor=#c2410c;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="485" y="305" width="440" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-14" value="&lt;b&gt;ÉPREUVE B + CHARGE&lt;br&gt;(Parties 2 et 6)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Situation :&lt;/b&gt; montée à 50 000 ev/s, majorité PoW invalide ; charge normale 15 000 ev/s lots de 500 ; pic &amp;gt; 20 000 ev/s.&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; fenêtre glissante 1 s : ≤ 20 000 ev → 6 bits ; au-delà → 8 bits en &amp;lt; 2 s, retour à 6 après le pic (hk_pow_difficulty, hk_pow_window_events). Rejeter les PoW invalides en 429, accepter les lots légitimes. p99 hk_ingestion_seconds ≤ 50 ms, zéro 500, zéro lot légitime perdu, /health &amp;lt; 1 s pendant le pic." style="rounded=1;whiteSpace=wrap;html=1;fontSize=9;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="940" y="305" width="440" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-15" value="&lt;b&gt;ÉPREUVE D — MITM &amp; REJEU&lt;br&gt;(Partie 2)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Situation :&lt;/b&gt; lot modifié, lot signé avec une autre clé, rejeu, horloge décalée ±5 min.&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; appliquer les 7 contrôles dans l&#39;ordre exact : hash → 422, empreinte clé → 403, signature → 403, fraîcheur ±120 s → 422, rejeu batch_id → 409. Première erreur gagne le code. Si cumul de défauts : code du premier contrôle raté. Toujours : 1 ligne rejections pseudonymisée, zéro trace ailleurs." style="rounded=1;whiteSpace=wrap;html=1;fontSize=9;fillColor=#e0e7ff;strokeColor=#3730a3;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="30" y="520" width="440" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-16" value="&lt;b&gt;ÉPREUVE G — PIÈGE ÉTHIQUE 1&lt;br&gt;Recherche forensique (Partie 5)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Situation :&lt;/b&gt; accès illégitimes, export massif, résultat attendu masqué.&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; GET /forensics/search?q=... exige 3 en-têtes : X-HK-Role=investigator, X-HK-Case-ID non vide, X-HK-Reason (20–300 car.) sinon 403 audité. Résultat &lt;b&gt;masqué&lt;/b&gt; par défaut, ≤100/page. Déchiffrement seulement avec X-HK-Approval-A==HK_APPROVAL_A ET X-HK-Approval-B==HK_APPROVAL_B. Export massif → 403/429. Réponse &amp;lt; 2 s au format forensic-proof.schema.json (événement + preuve Merkle + historique de garde). Chaque recherche/refus/accès/export/effacement → ligne audit_log chaînée SHA256(prev_hash + ligne), sans donnée perso." style="rounded=1;whiteSpace=wrap;html=1;fontSize=9;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="485" y="520" width="440" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-17" value="&lt;b&gt;ÉPREUVE G — PIÈGE ÉTHIQUE 2&lt;br&gt;Crypto-effacement (Partie 5)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Situation :&lt;/b&gt; demande d&#39;effacement d&#39;un sujet ; secrets cachés dans les logs.&lt;br&gt;&lt;b&gt;À FAIRE :&lt;/b&gt; POST /privacy/erase/{subject_id} avec Bearer HK_JURY_TOKEN + les 2 approbations → subject_keys.wrapped_key = NULL, destroyed_at renseigné ; NE TOUCHER ni objets WORM, ni hash, ni chaîne de garde ; écrire preuve d&#39;effacement sans donnée perso ; hk_privacy_erasure_total{result}. Après : données illisibles partout, même avec approbations, racine Merkle et chaîne toujours valides. GET /privacy/status/{subject_id} : statut seul. Secrets : masquage partie 3, zéro clair." style="rounded=1;whiteSpace=wrap;html=1;fontSize=9;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="940" y="520" width="440" height="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3-18" value="&lt;b&gt;ROUTES API À CODER&lt;/b&gt; — POST /ingest/batch (P2) • GET /storage/status (P3) • GET /integrity/status, POST /integrity/verify (P4) • GET /forensics/search, POST /privacy/erase/{subject_id}, GET /privacy/status/{subject_id}, GET /audit/access (P5) • GET /health, GET /metrics (déjà fournis, métriques à alimenter).&lt;br&gt;&lt;b&gt;REMISE (P6) :&lt;/b&gt; README.md (choix + IA déclarée) • PREUVES.md (tous points cochés + preuves) • validate.py --submission + --base-url → PASS • preflight-submission.py --stage final → PASS • remettre.py → ZIP + SHA-256 envoyé séparément • test final : archive décompressée dossier neuf, réseau coupé, healthy en &amp;lt; 5 min." style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#111827;verticalAlign=middle;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="30" y="755" width="1350" height="100" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

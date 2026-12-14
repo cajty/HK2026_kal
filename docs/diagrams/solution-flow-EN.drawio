@@ -1,0 +1,508 @@
+<mxfile host="65bd71144e">
+    <diagram id="f1" name="Flow 1 — Ingest and decide">
+        <mxGraphModel dx="837" dy="531" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1422" pageHeight="1020" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="f1-1" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=18;fontColor=#0f172a;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontStyle=1;" value="FLOW 1 — POST /ingest/batch: mandatory order, first failure decides, zero trace on rejection" vertex="1">
+                    <mxGeometry height="40" width="1360" x="30" y="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-2" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=12;fillColor=#e2e8f0;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;fontStyle=1;" value="INCOMING BATCH&lt;br&gt;POST /ingest/batch" vertex="1">
+                    <mxGeometry height="58" width="360" x="135" y="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-3" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="1. STRUCTURE valid?&lt;br&gt;&lt;i&gt;schema JSON, 1 to 500 events&lt;/i&gt;" vertex="1">
+                    <mxGeometry height="84" width="390" x="120" y="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-4" edge="1" parent="1" source="f1-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f1-3" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-5" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="2. PoW valid for required difficulty?&lt;br&gt;&lt;i&gt;SHA256(challenge:payload_hash:nonce)&lt;/i&gt;" vertex="1">
+                    <mxGeometry height="84" width="390" x="120" y="252" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-6" edge="1" parent="1" source="f1-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f1-5" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-7" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="3. payload_hash matches?&lt;br&gt;&lt;i&gt;SHA-256(canonical logs)&lt;/i&gt;" vertex="1">
+                    <mxGeometry height="84" width="390" x="120" y="354" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-8" edge="1" parent="1" source="f1-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f1-7" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-9" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="4. Key fingerprint trusted?&lt;br&gt;&lt;i&gt;== HK_GENERATOR_KEY_FINGERPRINT&lt;/i&gt;" vertex="1">
+                    <mxGeometry height="84" width="390" x="120" y="456" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-10" edge="1" parent="1" source="f1-7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f1-9" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-11" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="5. Signature valid?&lt;br&gt;&lt;i&gt;ECDSA P-256 DER over canonical logs&lt;/i&gt;" vertex="1">
+                    <mxGeometry height="84" width="390" x="120" y="558" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-12" edge="1" parent="1" source="f1-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f1-11" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-13" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="6. Fresh?&lt;br&gt;&lt;i&gt;|now − created_at| &amp;lt; 120 s&lt;/i&gt;" vertex="1">
+                    <mxGeometry height="84" width="390" x="120" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-14" edge="1" parent="1" source="f1-11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f1-13" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-15" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=10;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="7. Not a replay?&lt;br&gt;&lt;i&gt;batch_id never accepted before&lt;/i&gt;" vertex="1">
+                    <mxGeometry height="84" width="390" x="120" y="762" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-16" edge="1" parent="1" source="f1-13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f1-15" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-17" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;fontStyle=1;" value="ACCEPTED → 202 (or 200)&lt;br&gt;→ continue to FLOW 2: process accepted batch" vertex="1">
+                    <mxGeometry height="62" width="360" x="135" y="880" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-18" edge="1" parent="1" source="f1-15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f1-17" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-19" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;REJECT — STOP AT FIRST FAILED CHECK&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Return the HTTP code of the failed check (shown on the fail arrow).&lt;br&gt;&lt;br&gt;• Write &lt;b&gt;ONLY ONE row&lt;/b&gt; in &lt;font face=&#39;Courier New&#39;&gt;rejections&lt;/font&gt;: date, batch_id, cause, code, + pseudonymized sender = HMAC-SHA256(HK_HMAC_KEY, source_module + &#39;|&#39; + connecting IP) truncated to 16 chars.&lt;br&gt;&lt;br&gt;• &lt;b&gt;NEVER&lt;/b&gt; the batch content or payload.&lt;br&gt;&lt;br&gt;• Write &lt;b&gt;NOTHING&lt;/b&gt; in &lt;font face=&#39;Courier New&#39;&gt;events&lt;/font&gt;, &lt;font face=&#39;Courier New&#39;&gt;custody&lt;/font&gt;, N1, N2, N3.&lt;br&gt;&lt;br&gt;• +1 on hk_rejections_total{cause}." vertex="1">
+                    <mxGeometry height="300" width="390" x="610" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-20" edge="1" parent="1" source="f1-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=1.5;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="f1-19" value="NO → 422 structure">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-21" edge="1" parent="1" source="f1-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=1.5;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="f1-19" value="NO → 429 pow">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-22" edge="1" parent="1" source="f1-7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=1.5;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="f1-19" value="NO → 422 hash">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-23" edge="1" parent="1" source="f1-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=1.5;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="f1-19" value="NO → 403 key">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-24" edge="1" parent="1" source="f1-11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=1.5;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="f1-19" value="NO → 403 signature">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-25" edge="1" parent="1" source="f1-13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=1.5;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="f1-19" value="NO → 422 clock">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-26" edge="1" parent="1" source="f1-15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=1.5;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="f1-19" value="NO → 409 replay">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-27" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10.5;fillColor=#fefce8;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;RULES ON THE 7 CHECKS&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Order is mandatory. A batch with several defects gets the code of the &lt;b&gt;first&lt;/b&gt; failed check.&lt;br&gt;&lt;br&gt;• The public key inside the envelope is NOT authority: only the key matching HK_GENERATOR_KEY_FINGERPRINT counts.&lt;br&gt;&lt;br&gt;• Server imposes PoW difficulty (client field pow_difficulty ignored): 6 bits normally; 8 bits when events in sliding 1 s window &amp;gt; 20,000. Published in hk_pow_difficulty.&lt;br&gt;&lt;br&gt;• PoW checked 2nd because it costs 1 SHA-256: cheap filter against floods." vertex="1">
+                    <mxGeometry height="290" width="350" x="1040" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-28" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10.5;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;WHAT MUST BE TRUE AROUND THIS FLOW&lt;/b&gt;&lt;br&gt;&lt;br&gt;• A rejected batch leaves zero rows in events/custody and zero objects in MinIO; only the rejections row.&lt;br&gt;&lt;br&gt;• All 7 checks must complete before any write; rejection is decided at the first failure.&lt;br&gt;&lt;br&gt;&lt;b&gt;Metrics to feed:&lt;/b&gt; hk_logs_received_total, hk_logs_accepted_total, hk_batches_total{result}, hk_ingestion_seconds, hk_pow_validations_total{result}, hk_pow_difficulty, hk_rejections_total{cause}, hk_pow_window_events.&lt;br&gt;&lt;br&gt;• Dashboards A, B, D must show no &#39;no data&#39;." vertex="1">
+                    <mxGeometry height="290" width="350" x="1040" y="390" as="geometry"/>
+                </mxCell>
+                <mxCell id="f1-29" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10.5;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;GOLDEN RULES (ALL PARTS)&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Everything offline, no external API, no manual action.&lt;br&gt;• Read exactly the env var names from .env.example; no hardcoded values.&lt;br&gt;• Keep Docker role labels: gateway, hot, warm-n1, cold-n2, cold-n3.&lt;br&gt;• Only API + Grafana ports published.&lt;br&gt;• Restarting a container loses no data.&lt;br&gt;• No hardcoded answers, no preloaded fake corpus, no jury detection." vertex="1">
+                    <mxGeometry height="250" width="350" x="1040" y="710" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="f2" name="Flow 2 — Process accepted batch">
+        <mxGraphModel dx="1279" dy="811" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1422" pageHeight="1120" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="f2-1" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=18;fontColor=#0f172a;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontStyle=1;" value="FLOW 2 — What must happen to every ACCEPTED batch (Parts 3 and 4 prerequisites)" vertex="1">
+                    <mxGeometry height="40" width="1360" x="30" y="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-2" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;fontStyle=1;" value="ACCEPTED BATCH (passed all 7 checks)" vertex="1">
+                    <mxGeometry height="54" width="420" x="60" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-3" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ecfeff;strokeColor=#0e7490;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;1. CLEAN BEFORE ANY STORAGE&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;Minimize&lt;/b&gt;: keep only security-useful fields.&lt;br&gt;• &lt;b&gt;Pseudonymize&lt;/b&gt; src_ip, dst_ip, subject_id, actor → HMAC with HK_HMAC_KEY in every index (never plain SHA-256).&lt;br&gt;• &lt;b&gt;Mask secrets&lt;/b&gt; in free_text BEFORE storage (passwords, Bearer tokens, session cookies, API keys, private keys, varied formats) → e.g. [SECRET:token|cookie|password|key].&lt;br&gt;• &lt;b&gt;Encrypt&lt;/b&gt; archived personal data with the subject&#39;s own key (subject_keys wrapped by HK_MASTER_KEY).&lt;br&gt;• Archived object = CLEANED batch, never raw received batch." vertex="1">
+                    <mxGeometry height="190" width="620" x="60" y="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-4" edge="1" parent="1" source="f2-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0369a1;strokeWidth=2;fontSize=10;fontColor=#0369a1;labelBackgroundColor=#ffffff;" target="f2-3" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-5" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#f3e8ff;strokeColor=#6b21a8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;2. STORE IN 4 PLACES — all writes finished &amp;lt; 5 s after acceptance&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="42" width="620" x="60" y="395" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-6" edge="1" parent="1" source="f2-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0e7490;strokeWidth=2;fontSize=10;fontColor=#0e7490;labelBackgroundColor=#ffffff;" target="f2-5" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-7" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fae8ff;strokeColor=#86198f;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;HOT — table &lt;font face=&#39;Courier New&#39;&gt;events&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;br&gt;1 row per event, cleaned + pseudonymized. Auto-erased after 24 h (configured)." vertex="1">
+                    <mxGeometry height="135" width="146" x="60" y="460" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-8" edge="1" parent="1" source="f2-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6b21a8;strokeWidth=1.5;fontSize=10;fontColor=#6b21a8;labelBackgroundColor=#ffffff;" target="f2-7" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-9" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#f3e8ff;strokeColor=#6b21a8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;N1 — warm-n1&lt;/b&gt;&lt;br&gt;&lt;br&gt;Archived batch object. Versioning active." vertex="1">
+                    <mxGeometry height="135" width="146" x="218" y="460" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-10" edge="1" parent="1" source="f2-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6b21a8;strokeWidth=1.5;fontSize=10;fontColor=#6b21a8;labelBackgroundColor=#ffffff;" target="f2-9" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-11" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ede9fe;strokeColor=#5b21b6;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;N2 — cold-n2&lt;/b&gt;&lt;br&gt;&lt;br&gt;Same object + manifest (Merkle leaves, root, payload_hash, object hash). WORM: immutable, undeletable even for root." vertex="1">
+                    <mxGeometry height="135" width="146" x="376" y="460" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-12" edge="1" parent="1" source="f2-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6b21a8;strokeWidth=1.5;fontSize=10;fontColor=#6b21a8;labelBackgroundColor=#ffffff;" target="f2-11" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-13" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ede9fe;strokeColor=#5b21b6;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;N3 — cold-n3&lt;/b&gt;&lt;br&gt;&lt;br&gt;Same object + manifest. WORM: immutable, undeletable even for root." vertex="1">
+                    <mxGeometry height="135" width="146" x="534" y="460" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-14" edge="1" parent="1" source="f2-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6b21a8;strokeWidth=1.5;fontSize=10;fontColor=#6b21a8;labelBackgroundColor=#ffffff;" target="f2-13" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-15" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10.5;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;3. PROVE INTEGRITY&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;Merkle tree&lt;/b&gt; over RECEIVED batch events: leaf = SHA256(canonical_json(event)), array order; odd level duplicates last hash; parent = SHA256(raw 32 bytes left||right); root lowercase hex.&lt;br&gt;• &lt;b&gt;One custody row per accepted batch&lt;/b&gt;: current_hash = SHA256(previous_hash:batch_id:payload_hash:merkle_root:created_at:source_module:pow_nonce:pow_difficulty). First batch previous_hash = 64 zeros.&lt;br&gt;• Custody head taken &lt;b&gt;one batch at a time&lt;/b&gt;: no two concurrent batches may share a parent (UNIQUE previous_hash); 100 parallel batches → zero branches.&lt;br&gt;• Expected hash of archived object = hash of EXACT stored bytes (for N1/N2/N3 verification)." vertex="1">
+                    <mxGeometry height="185" width="620" x="60" y="625" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-16" edge="1" parent="1" source="f2-7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=1.5;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f2-15" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-17" edge="1" parent="1" source="f2-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=1.5;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f2-15" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-18" edge="1" parent="1" source="f2-11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=1.5;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f2-15" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-19" edge="1" parent="1" source="f2-13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=1.5;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f2-15" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-20" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10.5;fillColor=#dbeafe;strokeColor=#1d4ed8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;4. EXPOSE STATE&lt;/b&gt;&lt;br&gt;&lt;br&gt;• GET /health → 200 or 503 with real state of hot, n1, n2, n3; healthy in &amp;lt; 5 min after compose up.&lt;br&gt;• GET /storage/status → per node n1/n2/n3: available, object count, size, replication lag, lock mode (schema storage-status.schema.json).&lt;br&gt;• GET /metrics → 14 required metrics + 15 dashboard metrics in Prometheus format.&lt;br&gt;• Replication metrics: hk_replication_lag_seconds{node}, hk_replication_writes_total{node,result=ok|failed}, hk_replication_pending_objects{node}." vertex="1">
+                    <mxGeometry height="135" width="620" x="60" y="840" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-21" edge="1" parent="1" source="f2-15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f2-20" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-22" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontSize=11;fillColor=#e2e8f0;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;fontStyle=1;" value="BATCH SAFE — queryable, provable, repairable" vertex="1">
+                    <mxGeometry height="48" width="420" x="60" y="1005" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-23" edge="1" parent="1" source="f2-20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#1d4ed8;strokeWidth=2;fontSize=10;fontColor=#1d4ed8;labelBackgroundColor=#ffffff;" target="f2-22" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-24" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;HARD INVARIANTS AFTER FLOW 2&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Every accepted batch: 1 custody row + its events rows + one object in N1, N2 and N3 within &lt;b&gt;5 s&lt;/b&gt;.&lt;br&gt;&lt;br&gt;• ZERO plaintext IP, subject_id or actor in events, N1, N2, N3 and &lt;b&gt;docker compose logs&lt;/b&gt;.&lt;br&gt;&lt;br&gt;• ZERO secret in plaintext anywhere (sample 03 + own variants).&lt;br&gt;&lt;br&gt;• Merkle root and custody current_hash recomputed manually with hklib on any generator batch must equal yours.&lt;br&gt;&lt;br&gt;• Snapshots/archives written once and unchanged; N2/N3 delete or overwrite refused even with root MinIO client.&lt;br&gt;&lt;br&gt;• Restart of any container loses no data." vertex="1">
+                    <mxGeometry height="250" width="640" x="740" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-25" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f0fdf4;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;WHAT MUST BE ABLE TO MEAN FOR LATER PARTS&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Archived objects and custody/Merkle data are the reference for Part 4 verification and repair.&lt;br&gt;&lt;br&gt;• Every archived personal datum is decryptable ONLY through the subject key stored in subject_keys → so erasure in Part 5 can destroy it while WORM objects, hashes and chains remain untouched and valid.&lt;br&gt;&lt;br&gt;• Custody/manifest hashes are what the integrity checker compares against — never N1&#39;s own neighbour hash.&lt;br&gt;&lt;br&gt;• /metrics names are exact and present; missing metric = &#39;no data&#39; case on jury dashboards." vertex="1">
+                    <mxGeometry height="240" width="640" x="740" y="355" as="geometry"/>
+                </mxCell>
+                <mxCell id="f2-26" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;WHAT THE JURY CHECKS DIRECTLY (not your claims)&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Opens TimescaleDB + all 3 MinIO with docker exec and verifies rows, objects, hashes, absence of plaintext.&lt;br&gt;&lt;br&gt;• Recomputes Merkle roots and custody chain from its own hidden corpus.&lt;br&gt;&lt;br&gt;• Sends real attacks and real failures through Docker labels and watches your Grafana test dashboards (A, B, C, D, F, G) — simple view 6 yes/no boxes, expert view declared vs observed.&lt;br&gt;&lt;br&gt;• Does not modify monitoring/grafana/jury/ (jury replaces it at evaluation): leave it untouched." vertex="1">
+                    <mxGeometry height="250" width="640" x="740" y="630" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="f3" name="Flow 3 — Runtime, failures, load, ethics">
+        <mxGraphModel dx="1137" dy="721" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1422" pageHeight="1120" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="f3-1" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=18;fontColor=#0f172a;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontStyle=1;" value="FLOW 3 — Required behavior for attacks, failures, load and privacy (Parts 4, 5, 6)" vertex="1">
+                    <mxGeometry height="40" width="1360" x="30" y="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-2" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;TEST C — DETECT CORRUPTION AND SELF-REPAIR (Part 4)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="32" width="660" x="40" y="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-3" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Every HK_INTEGRITY_INTERVAL_SECONDS (≤10 s): re-read recent N1 objects" vertex="1">
+                    <mxGeometry height="60" width="250" x="55" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-4" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="Recomputed SHA-256 == expected hash?&lt;br&gt;&lt;i&gt;(expected from custody or N2 manifest — NEVER from N1)&lt;/i&gt;" vertex="1">
+                    <mxGeometry height="88" width="250" x="340" y="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-5" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="OK — keep verifying&lt;br&gt;(age since last check stays &amp;lt; 15 s)" vertex="1">
+                    <mxGeometry height="60" width="140" x="590" y="124" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-6" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="NO: record in &lt;font face=&#39;Courier New&#39;&gt;integrity_incidents&lt;/font&gt; + &lt;font face=&#39;Courier New&#39;&gt;audit_log&lt;/font&gt; in &amp;lt; 15 s → copy healthy object from N2 into N1 (new version) → verify → close incident, no human action" vertex="1">
+                    <mxGeometry height="62" width="385" x="300" y="215" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-7" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;Expose:&lt;/b&gt; GET /integrity/status, POST /integrity/verify (Bearer HK_JURY_TOKEN). &lt;b&gt;Metrics:&lt;/b&gt; hk_integrity_last_verification_timestamp, hk_integrity_incidents_total, hk_restorations_total{source=n2,target=n1}, hk_integrity_objects_verified_total, hk_integrity_verification_duration_seconds, hk_chain_valid{chain=custody}=1 &amp;nbsp;• Dashboard C all boxes fed." vertex="1">
+                    <mxGeometry height="75" width="630" x="55" y="290" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-8" edge="1" parent="1" source="f3-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f3-4" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-9" edge="1" parent="1" source="f3-4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f3-5" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-10" edge="1" parent="1" source="f3-4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=2;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;" target="f3-6" value="NO">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-11" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffedd5;strokeColor=#c2410c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;TEST F — LOSE ARCHIVE N2 AND RECOVER (Part 4)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="32" width="640" x="740" y="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-12" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="cold-n2 stops&lt;br&gt;(docker compose stop cold-n2)" vertex="1">
+                    <mxGeometry height="55" width="220" x="755" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-13" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffedd5;strokeColor=#c2410c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Ingestion continues with ZERO 5xx; hk_storage_healthy{node=n2}=0 visible in Grafana in &amp;lt; 30 s; missing copies queued (pending objects) — no data lost" vertex="1">
+                    <mxGeometry height="65" width="345" x="1015" y="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-14" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="cold-n2 returns (docker compose start): copy missing objects to N2 + verify them in &amp;lt; 2 min" vertex="1">
+                    <mxGeometry height="60" width="345" x="1015" y="205" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-15" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;Req:&lt;/b&gt; restart any container loses no data. &lt;b&gt;Metrics:&lt;/b&gt; hk_replication_pending_objects{node}, hk_replication_lag_seconds{node}, hk_replication_writes_total{node,result}; /storage/status reflects reality. Dashboard F boxes fed." vertex="1">
+                    <mxGeometry height="100" width="235" x="755" y="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-16" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="While N2 is down: no 5xx to clients; when back, N2 matches N1/N3 objects and manifests." vertex="1">
+                    <mxGeometry height="40" width="600" x="755" y="325" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-17" edge="1" parent="1" source="f3-12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f3-13" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-18" edge="1" parent="1" source="f3-13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#c2410c;strokeWidth=2;fontSize=10;fontColor=#c2410c;labelBackgroundColor=#ffffff;" target="f3-14" value="back online">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-19" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;TEST A + B — LOAD AND DDoS WALL (Parts 2, 6)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="32" width="660" x="40" y="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-20" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Batch arrives" vertex="1">
+                    <mxGeometry height="48" width="140" x="55" y="445" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-21" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="Events received in last 1 s (sliding 1000 ms window, current batch included) ≤ 20,000 ?" vertex="1">
+                    <mxGeometry height="92" width="250" x="220" y="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-22" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;YES&lt;/b&gt;: server requires 6 leading zero bits" vertex="1">
+                    <mxGeometry height="42" width="185" x="500" y="435" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-23" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;NO&lt;/b&gt;: server requires 8 bits within &amp;lt; 2 s; returns to 6 after peak" vertex="1">
+                    <mxGeometry height="52" width="185" x="500" y="490" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-24" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Check PoW 2nd (cheap). Invalid PoW → 429. Valid → run remaining checks → 202. Client pow_difficulty field ignored; required value published in hk_pow_difficulty / hk_pow_window_events." vertex="1">
+                    <mxGeometry height="48" width="630" x="55" y="535" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-25" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;Targets:&lt;/b&gt; 15,000 events/s for 60 s, batches of 500: zero 500, zero legitimate batch lost, p99 hk_ingestion_seconds ≤ 50 ms (server AND client side). Peak &amp;gt;20,000 ev/s: legitimate batches pass, invalid-PoW batches get 429, /health answers &amp;lt; 1 s. Dashboards A and B fed." vertex="1">
+                    <mxGeometry height="65" width="630" x="55" y="595" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-26" edge="1" parent="1" source="f3-20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f3-21" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-27" edge="1" parent="1" source="f3-21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f3-22" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-28" edge="1" parent="1" source="f3-21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b45309;strokeWidth=2;fontSize=10;fontColor=#b45309;labelBackgroundColor=#ffffff;" target="f3-23" value="NO">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-29" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#e0e7ff;strokeColor=#3730a3;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;TEST D — MITM, WRONG KEY, REPLAY, CLOCK SKEW (Part 2)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="32" width="640" x="740" y="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-30" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Modified / forged / replayed / skewed batch arrives" vertex="1">
+                    <mxGeometry height="50" width="190" x="755" y="445" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-31" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="First failed check among 7 in fixed order?" vertex="1">
+                    <mxGeometry height="88" width="230" x="965" y="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-32" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="ALL PASS → 202 accept, Flow 2" vertex="1">
+                    <mxGeometry height="45" width="145" x="1215" y="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-33" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Return code of THAT first failure: hash 422, key 403, signature 403, freshness 422, replay 409, pow 429, structure 422. + 1 pseudonymized rejections row. ZERO trace in events/custody/MinIO." vertex="1">
+                    <mxGeometry height="62" width="395" x="965" y="530" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-34" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;Cases to pass:&lt;/b&gt; modified batch → 422/403; signed with another key → 403; replayed batch_id → 409 (first copy accepted once); clock ±5 min → 422; batch with multiple defects → code of FIRST failed check; after each refusal: no events row, no custody row, no MinIO object, one rejections row. Dashboard D fed." vertex="1">
+                    <mxGeometry height="58" width="610" x="755" y="605" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-35" edge="1" parent="1" source="f3-30" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f3-31" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-36" edge="1" parent="1" source="f3-31" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f3-32" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-37" edge="1" parent="1" source="f3-31" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=2;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;" target="f3-33" value="NO">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-38" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;TEST G — FORENSIC ACCESS CONTROL (Part 5, GET /forensics/search)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="32" width="660" x="40" y="710" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-39" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Investigator calls GET /forensics/search?q=..." vertex="1">
+                    <mxGeometry height="50" width="190" x="55" y="755" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-40" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=9;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="All 3 headers valid?&lt;br&gt;X-HK-Role=investigator&lt;br&gt;X-HK-Case-ID non-empty&lt;br&gt;X-HK-Reason 20–300 chars" vertex="1">
+                    <mxGeometry height="100" width="240" x="270" y="748" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-41" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;NO&lt;/b&gt;: 403 + audited refusal (chained audit row; counts in hk_forensic_access_total{result=denied}, hk_forensic_denials_total{reason=role|case|reason|approval|export})" vertex="1">
+                    <mxGeometry height="65" width="300" x="50" y="885" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-42" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;YES&lt;/b&gt;: response &amp;lt; 2 s, masked by default, ≤100 results per page, format forensic-proof.schema.json: event + Merkle proof up to root + custody history (batch, origin, date, nodes, valid chain/signature, integrity state). Any mass export beyond documented limit → 403 or 429." vertex="1">
+                    <mxGeometry height="80" width="325" x="365" y="885" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-43" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ffffff;strokeColor=#6d28d9;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Decrypt content ONLY with BOTH X-HK-Approval-A == HK_APPROVAL_A AND X-HK-Approval-B == HK_APPROVAL_B; decrypted access audited." vertex="1">
+                    <mxGeometry height="38" width="640" x="50" y="975" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-44" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;Audit:&lt;/b&gt; every search, refusal, decrypted access, export and erasure adds a row to audit_log chained SHA256(previous_hash + row content), no plaintext personal data. GET /audit/access returns it filtered + paginated (investigator role required). Metrics: hk_audit_entries_total{action,result}, hk_chain_valid{chain=audit}. Dashboard G fed." vertex="1">
+                    <mxGeometry height="58" width="640" x="50" y="1020" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-45" edge="1" parent="1" source="f3-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f3-40" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-46" edge="1" parent="1" source="f3-40" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=2;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;" target="f3-41" value="NO">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-47" edge="1" parent="1" source="f3-40" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f3-42" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-48" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;TEST G — CRYPTO-ERASURE (Part 5, POST /privacy/erase/{subject_id})&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="32" width="640" x="740" y="710" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-49" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Erasure request for a subject" vertex="1">
+                    <mxGeometry height="48" width="240" x="760" y="755" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-50" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="Bearer HK_JURY_TOKEN AND both approvals valid?" vertex="1">
+                    <mxGeometry height="88" width="250" x="760" y="815" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-51" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;NO&lt;/b&gt;: 403 + audited refusal in audit_log (chained, no personal data)" vertex="1">
+                    <mxGeometry height="62" width="310" x="1050" y="825" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-52" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;YES&lt;/b&gt;: destroy subject key → subject_keys.wrapped_key = NULL, destroyed_at set. Do NOT touch WORM objects, their hashes or custody chain. Record erasure proof WITHOUT personal data (date, pseudonymized subject, destroyed key ref). + hk_privacy_erasure_total{result}." vertex="1">
+                    <mxGeometry height="58" width="600" x="760" y="925" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-53" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="Afterwards: nobody can read that subject&#39;s data, even with both approvals, even reading N1/N2/N3. Merkle root and custody chain recomputed remain VALID. GET /privacy/status/{subject_id} says whether erased and reveals nothing else. Secrets never plaintext (Flow 2). Dashboard G boxes fed." vertex="1">
+                    <mxGeometry height="70" width="600" x="760" y="1000" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-54" edge="1" parent="1" source="f3-49" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=2;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f3-50" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-55" edge="1" parent="1" source="f3-50" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=2;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;" target="f3-51" value="NO">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f3-56" edge="1" parent="1" source="f3-50" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f3-52" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="f4" name="Flow 4 — Queueing (internal, no broker)">
+        <mxGraphModel dx="1417" dy="898" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1422" pageHeight="900" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="f4-1" parent="1" style="text;html=1;whiteSpace=wrap;fontSize=18;fontColor=#0f172a;align=center;verticalAlign=middle;fillColor=none;strokeColor=none;fontStyle=1;" value="FLOW 4 — Internal queueing flow: fast ingest, durable archive replication, background workers (NO external broker)" vertex="1">
+                    <mxGeometry height="40" width="1360" x="30" y="15" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-2" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=11;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;DESIGN RULE:&lt;/b&gt; Use bounded in-process async workers + durable pending/outbox state in the database. &lt;b&gt;NO&lt;/b&gt; Kafka / RabbitMQ / Redis / external broker (not in the 9 allowed images, costs RAM/CPU on 4 vCPU / 6 GiB, adds latency and offline failure points)." vertex="1">
+                    <mxGeometry height="42" width="1360" x="30" y="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-3" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#e0f2fe;strokeColor=#0369a1;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;LANE 1 — INGEST FAST PATH + BOUNDED WORK QUEUE&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="30" width="440" x="30" y="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-4" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="POST /ingest/batch arrives" vertex="1">
+                    <mxGeometry height="45" width="150" x="45" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-5" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Run the 7 checks inline in fixed order. First fail → HTTP code + 1 pseudonymized rejections row, NOTHING stored. Cheap PoW check 2nd." vertex="1">
+                    <mxGeometry height="62" width="245" x="210" y="152" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-6" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="Queue capacity available?" vertex="1">
+                    <mxGeometry height="85" width="170" x="50" y="235" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-7" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;NO&lt;/b&gt; → backpressure: slow or reject cheaply (no OOM, no 500); /health stays &amp;lt; 1 s" vertex="1">
+                    <mxGeometry height="65" width="210" x="245" y="245" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-8" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;YES&lt;/b&gt; → enqueue accepted batch in bounded queue (durable job reference persisted in DB so restart/crash loses nothing)" vertex="1">
+                    <mxGeometry height="55" width="410" x="45" y="340" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-9" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#e0f2fe;strokeColor=#0369a1;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Worker pool pops job → clean (minimize, HMAC pseudonymize, mask secrets, encrypt per subject) → durable Hot DB write + custody row chained (single writer, one batch at a time)" vertex="1">
+                    <mxGeometry height="60" width="410" x="45" y="410" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-10" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Respond 202. hk_ingestion_seconds = full reception → durable DB write. Target p99 ≤ 50 ms at 15,000 ev/s, zero legitimate batch lost." vertex="1">
+                    <mxGeometry height="50" width="410" x="45" y="485" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-11" edge="1" parent="1" source="f4-4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f4-5" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-12" edge="1" parent="1" source="f4-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#334155;strokeWidth=1.5;fontSize=10;fontColor=#334155;labelBackgroundColor=#ffffff;" target="f4-6" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-13" edge="1" parent="1" source="f4-6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b45309;strokeWidth=2;fontSize=10;fontColor=#b45309;labelBackgroundColor=#ffffff;" target="f4-7" value="NO">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-14" edge="1" parent="1" source="f4-6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f4-8" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-15" edge="1" parent="1" source="f4-8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0369a1;strokeWidth=2;fontSize=10;fontColor=#0369a1;labelBackgroundColor=#ffffff;" target="f4-9" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-16" edge="1" parent="1" source="f4-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#0369a1;strokeWidth=2;fontSize=10;fontColor=#0369a1;labelBackgroundColor=#ffffff;" target="f4-10" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-17" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#f3e8ff;strokeColor=#6b21a8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;LANE 2 — ARCHIVE REPLICATION QUEUE (N1 / N2 / N3)&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="30" width="440" x="500" y="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-18" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Batch durable in Hot + custody (done by Lane 1)" vertex="1">
+                    <mxGeometry height="38" width="410" x="515" y="155" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-19" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#f3e8ff;strokeColor=#6b21a8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Enqueue archive job (durable outbox)" vertex="1">
+                    <mxGeometry height="55" width="190" x="515" y="215" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-20" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#f3e8ff;strokeColor=#6b21a8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Archive worker writes object + manifest to N1, N2, N3 (total &amp;lt; 5 s after acceptance)" vertex="1">
+                    <mxGeometry height="55" width="205" x="720" y="215" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-21" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=9;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="Node available?&lt;br&gt;(N2 example)" vertex="1">
+                    <mxGeometry height="80" width="150" x="520" y="295" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-22" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="OK → mark job done. Replication writes counted hk_replication_writes_total{node,result=ok}" vertex="1">
+                    <mxGeometry height="55" width="225" x="700" y="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-23" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#ffedd5;strokeColor=#c2410c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="DOWN → keep job PENDING (retry later); client unaffected, zero 5xx; N1/N3 finish; hk_storage_healthy{node=n2}=0 &amp;lt; 30 s" vertex="1">
+                    <mxGeometry height="70" width="225" x="700" y="365" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-24" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#f0fdf4;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="On N2 return → drain pending queue: copy missing objects to N2, verify, mark done in &lt;b&gt;&amp;lt; 2 min&lt;/b&gt;. Retries idempotent keyed by batch_id (versions safe, WORM respected)." vertex="1">
+                    <mxGeometry height="55" width="410" x="515" y="450" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-25" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;Metrics:&lt;/b&gt; hk_replication_pending_objects{node}, hk_replication_lag_seconds{node}, hk_replication_writes_total{node,result}. &lt;b&gt;Rule:&lt;/b&gt; container restart loses no pending job." vertex="1">
+                    <mxGeometry height="50" width="410" x="515" y="515" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-26" edge="1" parent="1" source="f4-18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6b21a8;strokeWidth=2;fontSize=10;fontColor=#6b21a8;labelBackgroundColor=#ffffff;" target="f4-19" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-27" edge="1" parent="1" source="f4-19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6b21a8;strokeWidth=2;fontSize=10;fontColor=#6b21a8;labelBackgroundColor=#ffffff;" target="f4-20" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-28" edge="1" parent="1" source="f4-20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6b21a8;strokeWidth=2;fontSize=10;fontColor=#6b21a8;labelBackgroundColor=#ffffff;" target="f4-21" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-29" edge="1" parent="1" source="f4-21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f4-22" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-30" edge="1" parent="1" source="f4-21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#c2410c;strokeWidth=2;fontSize=10;fontColor=#c2410c;labelBackgroundColor=#ffffff;" target="f4-23" value="NO">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-31" edge="1" parent="1" source="f4-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#c2410c;strokeWidth=2;fontSize=10;fontColor=#c2410c;labelBackgroundColor=#ffffff;" target="f4-24" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-32" edge="1" parent="1" source="f4-22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;dashed=1;" target="f4-24" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-33" edge="1" parent="1" source="f4-24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;dashed=1;" target="f4-25" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-34" edge="1" parent="1" source="f4-10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6b21a8;strokeWidth=1.5;fontSize=10;fontColor=#6b21a8;labelBackgroundColor=#ffffff;dashed=1;" target="f4-18" value="after Hot+custody">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-35" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;fontStyle=1;" value="&lt;b&gt;LANE 3 — BACKGROUND WORKERS&lt;/b&gt;" vertex="1">
+                    <mxGeometry height="30" width="420" x="970" y="115" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-36" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#ffffff;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Integrity verifier loop every HK_INTEGRITY_INTERVAL_SECONDS (≤ 10 s): re-read recent N1 objects, recompute SHA-256, compare to expected hash from custody or N2 manifest (NEVER N1)" vertex="1">
+                    <mxGeometry height="60" width="390" x="985" y="155" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-37" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontSize=9.5;fillColor=#fef9c3;strokeColor=#a16207;strokeWidth=1.5;fontColor=#0f172a;align=center;verticalAlign=middle;" value="Mismatch?" vertex="1">
+                    <mxGeometry height="70" width="135" x="1000" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-38" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="NO → next cycle. Age of last verification stays &amp;lt; 15 s (hk_integrity_last_verification_timestamp)" vertex="1">
+                    <mxGeometry height="60" width="215" x="1160" y="235" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-39" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="YES → record incident in integrity_incidents + audit_log in &amp;lt; 15 s → enqueue repair job → restore fresh object from N2 into N1 (new version) → verify byte-identical → close incident, no human action" vertex="1">
+                    <mxGeometry height="65" width="390" x="985" y="315" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-40" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Erasure is synchronous (approved request → destroy subject key); no queue. WORM objects, hashes and custody chain untouched and remain valid." vertex="1">
+                    <mxGeometry height="50" width="390" x="985" y="395" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-41" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=9;fillColor=#dbeafe;strokeColor=#1d4ed8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="Custody chain serialization: one-writer queue/lock around chain head → 100 parallel batches produce zero branches; UNIQUE(previous_hash) enforces it." vertex="1">
+                    <mxGeometry height="50" width="390" x="985" y="455" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-42" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=8.5;fillColor=#f1f5f9;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;Metrics:&lt;/b&gt; hk_integrity_last_verification_timestamp, hk_integrity_incidents_total, hk_restorations_total{source=n2,target=n1}, hk_integrity_objects_verified_total, hk_integrity_verification_duration_seconds, hk_chain_valid{chain=custody}." vertex="1">
+                    <mxGeometry height="50" width="390" x="985" y="515" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-43" edge="1" parent="1" source="f4-36" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#6d28d9;strokeWidth=2;fontSize=10;fontColor=#6d28d9;labelBackgroundColor=#ffffff;" target="f4-37" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-44" edge="1" parent="1" source="f4-37" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#15803d;strokeWidth=2;fontSize=10;fontColor=#15803d;labelBackgroundColor=#ffffff;" target="f4-38" value="NO">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-45" edge="1" parent="1" source="f4-37" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#b91c1c;strokeWidth=2;fontSize=10;fontColor=#b91c1c;labelBackgroundColor=#ffffff;" target="f4-39" value="YES">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-46" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;QUEUE RULES — WHAT MUST HOLD&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Bounded queue: full ⇒ cheap backpressure (no OOM, no HTTP 500, /health &amp;lt; 1 s).&lt;br&gt;• Durable job state (outbox/pending rows in DB) written with acceptance ⇒ container restart or crash loses no accepted batch, no pending archive job.&lt;br&gt;• Idempotent retries keyed by batch_id ⇒ same object/manifest, no duplicate custody rows, WORM never violated.&lt;br&gt;• Rejection path never enters a queue: refused batch produces only rejections row; zero writes elsewhere.&lt;br&gt;• Deadlines preserved through queue: ingestion p99 ≤ 50 ms (Hot+custody), archives &amp;lt; 5 s, N2 backfill &amp;lt; 2 min, detect corruption &amp;lt; 15 s.&lt;br&gt;• Observable queue depth via metrics so Grafana dashboards F/C show reality." vertex="1">
+                    <mxGeometry height="185" width="650" x="45" y="660" as="geometry"/>
+                </mxCell>
+                <mxCell id="f4-47" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=10;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=1.5;fontColor=#0f172a;verticalAlign=middle;align=left;" value="&lt;b&gt;WHY NO EXTERNAL MESSAGE BROKER&lt;/b&gt;&lt;br&gt;&lt;br&gt;• Kafka / RabbitMQ / Redis are &lt;b&gt;not&lt;/b&gt; among the 9 allowed kit images; shipping another image eats into the ≤ 1 Go self-built image budget and RAM/CPU on 4 vCPU / 6 GiB.&lt;br&gt;• Extra network hop adds latency against p99 ≤ 50 ms and &lt; 2 s forensic response.&lt;br&gt;• Extra service = extra failure mode during offline evaluation and container restart tests.&lt;br&gt;• The required semantics are simple: bounded in-process async workers + transactional DB outbox/pending table + periodic workers. This satisfies exactly the jury tests (A load, B DDoS, C corruption, F N2 loss) with no new component.&lt;br&gt;• Do NOT disable WORM, audit or access control to make queue retries easier; retries must respect them." vertex="1">
+                    <mxGeometry height="185" width="675" x="705" y="660" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
